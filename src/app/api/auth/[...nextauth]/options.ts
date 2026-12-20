@@ -10,7 +10,8 @@ export const options: NextAuthOptions = {
   providers: [
     DiscordProvider({
       clientId: serverEnv.DISCORD_CLIENT_ID,
-      clientSecret: serverEnv.DISCORD_CLIENT_SECRET
+      clientSecret: serverEnv.DISCORD_CLIENT_SECRET,
+      issuer: 'https://discord.com'
     })
   ],
   pages: {
