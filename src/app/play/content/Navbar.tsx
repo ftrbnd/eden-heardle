@@ -3,9 +3,9 @@
 import { Session } from 'next-auth';
 import { useSession } from 'next-auth/react';
 import Image from 'next/image';
-import { ReactNode, useEffect } from 'react';
+import { ReactNode, Suspense, useEffect } from 'react';
 import Link from 'next/link';
-import { usePathname, useSearchParams } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import ThemeButton from '../../../components/buttons/ThemeButton';
 import StatsModal from '../../../components/modals/StatsModal';
 import { LinkButton, ModalButton } from '@/components/buttons/RedirectButton';
@@ -48,18 +48,27 @@ function Tabs() {
   );
 }
 
-export default function Navbar({ children }: { children: ReactNode }) {
-  const { data: session } = useSession();
-  const searchParams = useSearchParams();
-  const openRules = searchParams.get('rules');
+// useSearchParams() client-renders everything up to the nearest Suspense boundary, so keep it in its own
+function OpenRulesFromUrl() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const openRules = useSearchParams().get('rules');
 
   useEffect(() => {
-    if (openRules === 'true') {
-      const modal = document.getElementById('rules_modal') as HTMLDialogElement;
-      if (!modal.open) modal.showModal();
-    }
-  }, [openRules]);
+    if (openRules !== 'true') return;
 
+    const modal = document.getElementById('rules_modal') as HTMLDialogElement;
+    if (!modal.open) modal.showModal();
+
+    // remove the query param once the modal is open
+    router.replace(pathname);
+  }, [openRules, pathname, router]);
+
+  return null;
+}
+
+export default function Navbar({ children }: { children: ReactNode }) {
+  const { data: session } = useSession();
   return (
     <div className="navbar bg-base-200">
       <div className="navbar-start">
@@ -88,6 +97,9 @@ export default function Navbar({ children }: { children: ReactNode }) {
       {/* children are modal server components, stats modal is client component */}
       {children}
       <StatsModal />
+      <Suspense fallback={null}>
+        <OpenRulesFromUrl />
+      </Suspense>
 
       <div className="navbar-end menu menu-horizontal px-1">
         <li>

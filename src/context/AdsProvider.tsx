@@ -1,6 +1,6 @@
 'use client';
 
-import { PropsWithChildren, createContext, useState } from 'react';
+import { PropsWithChildren, createContext, useEffect, useState } from 'react';
 
 interface AdsContextProps {
   preference: boolean;
@@ -10,15 +10,12 @@ interface AdsContextProps {
 export const AdsContext = createContext<AdsContextProps | null>(null);
 const LOCAL_STORAGE_KEY = 'eden_heardle_ads_preference';
 
-const getLocalStoragePreference = () => {
-  if (global?.window === undefined) return false;
-
-  const preference = window.localStorage.getItem(LOCAL_STORAGE_KEY);
-  return preference === 'true';
-};
-
 export const AdsProvider = (props: PropsWithChildren) => {
-  const [prefersAds, setPrefersAds] = useState<boolean>(getLocalStoragePreference());
+  const [prefersAds, setPrefersAds] = useState(false);
+
+  useEffect(() => {
+    setPrefersAds(window.localStorage.getItem(LOCAL_STORAGE_KEY) === 'true');
+  }, []);
 
   const setPreference = (preference: boolean) => {
     setPrefersAds(preference);

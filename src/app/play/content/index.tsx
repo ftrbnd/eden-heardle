@@ -2,9 +2,9 @@
 
 import AudioPlayer from './AudioPlayer';
 import Navbar from '@/app/play/content/Navbar';
-import { ReactNode, useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { ReactNode, useState } from 'react';
 import { GuessCard } from '@/components/GuessCard';
+import { GuessCardSkeletons } from '@/components/GuessCardSkeletons';
 import SongSelectInput from '@/app/play/content/SongSelectInput';
 import { AnimatePresence } from 'framer-motion';
 import useGuesses from '@/hooks/useGuesses';
@@ -28,15 +28,13 @@ export default function PlayContent({ children }: { children: ReactNode }) {
 
   const { guesses, loadingGuesses } = useGuesses();
   const { dailySong, dailySongPending } = useDailySong();
-  const router = useRouter();
   const { preference } = useAds();
 
-  const remainingGuesses = new Array<string>(6 - guesses.length).fill('');
+  // guesses that were there when loading finished fade in; ones made afterwards slide up
+  const [loadedCount, setLoadedCount] = useState<number | null>(null);
+  if (!loadingGuesses && (loadedCount === null || guesses.length < loadedCount)) setLoadedCount(guesses.length);
 
-  // used to get rid of url created for showing rules modal
-  useEffect(() => {
-    router.replace('/play');
-  }, [router]);
+  const remainingGuesses = new Array<string>(6 - guesses.length).fill('');
 
   return (
     <div className="flex flex-col items-center h-full justify-between">
@@ -48,11 +46,11 @@ export default function PlayContent({ children }: { children: ReactNode }) {
           <AnimatePresence>
             <div className={`grid ${guesses?.length === 0 ? 'grid-rows-1' : preference ? 'auto-rows-auto' : 'grid-rows-6'} w-full gap-2 place-self-center`}>
               {loadingGuesses || !guesses ? (
-                [1, 2, 3, 4, 5, 6].map((num) => <GuessCard key={num} name="" album="" cover="/default_song.png" showAnimation={false} />)
+                <GuessCardSkeletons />
               ) : (
                 <>
                   {guesses.map((song, index) => (
-                    <GuessCard key={index} name={song.name} album={song.album || ''} cover={song.cover} correctStatus={song.correctStatus} showAnimation={true} />
+                    <GuessCard key={index} name={song.name} album={song.album || ''} cover={song.cover} correctStatus={song.correctStatus} showAnimation={true} fadeIn={loadedCount === null || index < loadedCount} />
                   ))}
                   {guesses.length === 0 && <WelcomeCard heardleDay={dailySong?.heardleDay} />}
                   {finishedHeardle(guesses) && remainingGuesses.map(() => <Banner data-ad-slot="3330886325" data-ad-format="auto" data-full-width-responsive="true" isGuessCard />)}
@@ -61,7 +59,11 @@ export default function PlayContent({ children }: { children: ReactNode }) {
             </div>
           </AnimatePresence>
 
-          {finishedHeardle(guesses) ? <ResultCard song={dailySong} guessedSong={correctlyGuessedHeardle(guesses)} /> : <div></div>}
+          {finishedHeardle(guesses) ? (
+            <ResultCard song={dailySong} guessedSong={correctlyGuessedHeardle(guesses)} />
+          ) : (
+            <div></div>
+          )}
         </div>
         <Banner desktopOnly data-ad-slot="7787337789" data-ad-format="autorelaxed" />
       </div>
