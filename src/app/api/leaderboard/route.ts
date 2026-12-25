@@ -1,4 +1,5 @@
 import prisma from '@/utils/db';
+import { cacheLeaderboard, getCachedLeaderboard } from '@/utils/leaderboardCache';
 import { LeaderboardStats } from '@/utils/types';
 import { GuessedSong } from '@prisma/client';
 import { NextResponse } from 'next/server';
@@ -17,9 +18,26 @@ function guessStatuses(songs: GuessedSong[]): string[] {
 
 export async function GET() {
   try {
+    const cached = await getCachedLeaderboard();
+    if (cached) return NextResponse.json({ leaderboard: cached }, { status: 200 });
+
+    // fetch every user's guesses up front rather than querying once per user
     const allStats = await prisma.statistics.findMany({
       include: {
-        user: true
+        user: {
+          // only expose public profile fields, never email
+          select: {
+            id: true,
+            name: true,
+            image: true,
+            earlySupporter: true,
+            guesses: {
+              include: {
+                songs: true
+              }
+            }
+          }
+        }
       }
     });
     if (!allStats) return NextResponse.json({ error: 'Failed to find leaderboard stats' }, { status: 404 });
@@ -33,15 +51,7 @@ export async function GET() {
     };
 
     for (const userStat of allStats) {
-      const userGuesses = await prisma.guesses.findUnique({
-        where: {
-          userId: userStat.userId
-        },
-        select: {
-          songs: true,
-          user: true
-        }
-      });
+      const { guesses: userGuesses, ...user } = userStat.user;
 
       if (!userGuesses) return NextResponse.json({ error: 'Failed to find user guesses from userStat' }, { status: 404 });
 
@@ -49,7 +59,7 @@ export async function GET() {
       if (userGuesses.songs.length === 6 || userGuesses.songs.at(-1)?.correctStatus === 'CORRECT') {
         leaderboard.today.push({
           data: guessStatuses(userGuesses.songs),
-          user: userGuesses.user,
+          user,
           type: 'Today'
         });
       }
@@ -58,13 +68,13 @@ export async function GET() {
       if (userStat.gamesPlayed >= 2) {
         leaderboard.winPercentages.push({
           data: Math.round(((userStat?.gamesWon ?? 0) / (userStat?.gamesPlayed || 1)) * 100),
-          user: userGuesses.user,
+          user,
           type: 'WinPct'
         });
 
         leaderboard.accuracies.push({
           data: Math.round(((userStat.accuracy ?? 0) / (userStat.gamesPlayed * 6)) * 100),
-          user: userGuesses.user,
+          user,
           type: 'Accuracy'
         });
       }
@@ -73,7 +83,7 @@ export async function GET() {
       if (userStat.currentStreak >= 2) {
         leaderboard.currentStreaks.push({
           data: userStat.currentStreak,
-          user: userGuesses.user,
+          user,
           type: 'CurStrk'
         });
       }
@@ -82,7 +92,7 @@ export async function GET() {
       if (userStat.maxStreak >= 2) {
         leaderboard.maxStreaks.push({
           data: userStat.maxStreak,
-          user: userGuesses.user,
+          user,
           type: 'MaxStrk'
         });
       }
@@ -98,6 +108,8 @@ export async function GET() {
     leaderboard.accuracies.sort((a, b) => b.data - a.data);
     leaderboard.currentStreaks.sort((a, b) => b.data - a.data);
     leaderboard.maxStreaks.sort((a, b) => b.data - a.data);
+
+    await cacheLeaderboard(leaderboard);
 
     return NextResponse.json({ leaderboard }, { status: 200 });
   } catch (err) {

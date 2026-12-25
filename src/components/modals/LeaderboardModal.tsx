@@ -4,17 +4,16 @@ import { getFirstCompletedDaily, getLeaderboard } from '@/services/leaderboard';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSession } from 'next-auth/react';
 import Image from 'next/image';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import SignInButton from '../buttons/SignInButton';
-import { User } from '@prisma/client';
 import ProfileModal from './ProfileModal';
 import { faGem } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { statusSquares } from '@/utils/helpers';
 import { getStats } from '@/services/users';
-import { IndividualLeaderboardStat } from '@/utils/types';
+import { IndividualLeaderboardStat, LeaderboardUser } from '@/utils/types';
 
-function ProfileColumn({ user, isFirst, streak }: { user: User; isFirst: boolean; streak?: number }) {
+function ProfileColumn({ user, isFirst, streak }: { user: LeaderboardUser; isFirst: boolean; streak?: number }) {
   const [showProfile, setShowProfile] = useState(false);
 
   const queryClient = useQueryClient();
@@ -59,7 +58,7 @@ const LoadingTableRow = () => {
   );
 };
 
-const StatTable = ({ type, stat, isPending }: { type: IndividualLeaderboardStat['type']; stat?: IndividualLeaderboardStat[]; isPending: boolean }) => {
+const StatTable = ({ type, stat, isPending, isOpen }: { type: IndividualLeaderboardStat['type']; stat?: IndividualLeaderboardStat[]; isPending: boolean; isOpen: boolean }) => {
   const getEmptyTableNotice = () => {
     if (!stat) return 'Statistics unavailable.';
 
@@ -80,8 +79,8 @@ const StatTable = ({ type, stat, isPending }: { type: IndividualLeaderboardStat[
   const { data: firstCompletedDaily } = useQuery({
     queryKey: ['first'],
     queryFn: getFirstCompletedDaily,
-    refetchInterval: 30000, // 30 seconds,
-    refetchIntervalInBackground: true
+    enabled: isOpen,
+    refetchInterval: 30000 // 30 seconds
   });
 
   if (isPending)
@@ -118,21 +117,21 @@ const StatTable = ({ type, stat, isPending }: { type: IndividualLeaderboardStat[
   );
 };
 
-function Tabs() {
+function Tabs({ isOpen }: { isOpen: boolean }) {
   const [activeTab, setActiveTab] = useState<IndividualLeaderboardStat['type']>('Today');
 
   const { data: leaderboard, isPending: leaderboardPending } = useQuery({
     queryKey: ['leaderboard'],
     queryFn: getLeaderboard,
-    refetchInterval: 30000, // 30 seconds,
-    refetchIntervalInBackground: true
+    enabled: isOpen,
+    refetchInterval: 30000 // 30 seconds
   });
 
   const { data: firstCompletedDaily } = useQuery({
     queryKey: ['first'],
     queryFn: getFirstCompletedDaily,
-    refetchInterval: 30000, // 30 seconds,
-    refetchIntervalInBackground: true
+    enabled: isOpen,
+    refetchInterval: 30000 // 30 seconds
   });
 
   const getActiveStat = () => {
@@ -175,19 +174,32 @@ function Tabs() {
           </p>
         </div>
       </div>
-      <StatTable stat={getActiveStat()} isPending={leaderboardPending} type={activeTab} />
+      <StatTable stat={getActiveStat()} isPending={leaderboardPending} type={activeTab} isOpen={isOpen} />
     </div>
   );
 }
 
 export default function LeaderboardModal() {
   const { data: session } = useSession();
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const [isOpen, setIsOpen] = useState(false);
+
+  // <dialog> has no "open" event, so watch the attribute that showModal() and close() toggle
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    const observer = new MutationObserver(() => setIsOpen(dialog.open));
+    observer.observe(dialog, { attributeFilter: ['open'] });
+
+    return () => observer.disconnect();
+  }, []);
 
   return (
-    <dialog id="leaderboard_modal" className="modal modal-bottom sm:modal-middle">
+    <dialog ref={dialogRef} id="leaderboard_modal" className="modal modal-bottom sm:modal-middle">
       <div className="modal-box h-2/5 sm:h-3/5">
         <h3 className="font-bold text-lg">Leaderboard</h3>
-        <Tabs />
+        <Tabs isOpen={isOpen} />
         {!session && (
           <>
             <div className="divider mb-0"></div>

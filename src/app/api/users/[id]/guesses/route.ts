@@ -1,4 +1,5 @@
 import prisma from '@/utils/db';
+import { clearCachedLeaderboard } from '@/utils/leaderboardCache';
 import { NextRequest, NextResponse } from 'next/server';
 import { GuessedSong } from '@prisma/client';
 
@@ -65,6 +66,9 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
       },
       include: { songs: true }
     });
+
+    // a finished game shows up in today's leaderboard
+    if (updatedGuesses.songs.length === 6 || guessedSong.correctStatus === 'CORRECT') await clearCachedLeaderboard();
 
     return NextResponse.json({ guesses: updatedGuesses.songs }, { status: 200 });
   } catch (err) {

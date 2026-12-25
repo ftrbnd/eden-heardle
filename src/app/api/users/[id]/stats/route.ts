@@ -1,4 +1,5 @@
 import prisma from '@/utils/db';
+import { clearCachedLeaderboard } from '@/utils/leaderboardCache';
 import { Statistics } from '@prisma/client';
 import { NextRequest, NextResponse } from 'next/server';
 
@@ -78,6 +79,8 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
         accuracy: newStats.accuracy
       }
     });
+
+    await clearCachedLeaderboard();
 
     return NextResponse.json({ stats: updatedStats }, { status: 200 });
   } catch (err) {

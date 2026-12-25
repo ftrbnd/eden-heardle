@@ -34,33 +34,35 @@ export type GuessType = 'session' | 'local';
 
 /////////////////////////////////////////////////////////
 
+export type LeaderboardUser = Pick<User, 'id' | 'name' | 'image' | 'earlySupporter'>;
+
 export interface TodayStat {
   data: string[];
-  user: User;
+  user: LeaderboardUser;
   type: 'Today';
 }
 
 export interface WinPctStat {
   data: number;
-  user: User;
+  user: LeaderboardUser;
   type: 'WinPct';
 }
 
 export interface AccuracyStat {
   data: number;
-  user: User;
+  user: LeaderboardUser;
   type: 'Accuracy';
 }
 
 export interface CurStrkStat {
   data: number;
-  user: User;
+  user: LeaderboardUser;
   type: 'CurStrk';
 }
 
 export interface MaxStrkStat {
   data: number;
-  user: User;
+  user: LeaderboardUser;
   type: 'MaxStrk';
 }
 
