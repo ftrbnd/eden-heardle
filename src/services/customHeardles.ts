@@ -1,7 +1,5 @@
-import { clientEnv } from '@/utils/env';
 import { CustomHeardle, Song } from '@prisma/client';
 
-const CUSTOM_HEARDLE_ENDPOINT_EXPRESS = clientEnv.NEXT_PUBLIC_EXPRESS_URL;
 const CUSTOM_HEARDLE_ENDPOINT_NEXT = '/api/customHeardles';
 
 export const getOtherCustomHeardle = async (heardleId: string) => {
@@ -13,18 +11,11 @@ export const getOtherCustomHeardle = async (heardleId: string) => {
   return customHeardle;
 };
 
-export const createCustomHeardle = async (song: Song, startTime: number, userId: string) => {
+export const createCustomHeardle = async (song: Song, startTime: number) => {
   try {
-    if (!song || startTime === null || startTime === undefined || !userId) throw new Error('Missing required parameters');
-
-    const response = await fetch(`${CUSTOM_HEARDLE_ENDPOINT_EXPRESS}/heardles/custom`, {
+    const response = await fetch(CUSTOM_HEARDLE_ENDPOINT_NEXT, {
       method: 'POST',
-      body: JSON.stringify({ song, startTime, userId }),
-      headers: {
-        'Content-Type': 'application/json',
-        'Access-Control-Allow-Origin': 'https://eden-heardle.io'
-      },
-      mode: 'cors'
+      body: JSON.stringify({ songId: song.id, startTime })
     });
     if (!response.ok) throw new Error('Failed to create Custom Heardle');
 
@@ -35,18 +26,11 @@ export const createCustomHeardle = async (song: Song, startTime: number, userId:
   }
 };
 
-export const deleteCustomHeardle = async (heardleId: string, userId: string) => {
+export const deleteCustomHeardle = async (heardleId: string) => {
   try {
-    if (!heardleId || !userId) throw new Error('Missing heardleId or userId');
-
-    const response = await fetch(`${CUSTOM_HEARDLE_ENDPOINT_EXPRESS}/heardles/custom`, {
+    const response = await fetch(CUSTOM_HEARDLE_ENDPOINT_NEXT, {
       method: 'DELETE',
-      body: JSON.stringify({ heardleId, userId }),
-      headers: {
-        'Content-Type': 'application/json',
-        'Access-Control-Allow-Origin': 'https://eden-heardle.io'
-      },
-      mode: 'cors'
+      body: JSON.stringify({ heardleId })
     });
     if (!response.ok) throw new Error('Failed to delete Custom Heardle');
 

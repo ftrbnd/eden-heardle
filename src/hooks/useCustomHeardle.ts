@@ -20,7 +20,7 @@ const useCustomHeardle = () => {
   });
 
   const createHeardleMutation = useMutation({
-    mutationFn: (variables: CreateFn) => createCustomHeardle(variables.selectedSong, variables.startTime, session?.user.id!),
+    mutationFn: (variables: CreateFn) => createCustomHeardle(variables.selectedSong, variables.startTime),
     onError: (error: any) => {
       throw new Error(error.message);
     },
@@ -31,7 +31,7 @@ const useCustomHeardle = () => {
   });
 
   const deleteHeardleMutation = useMutation({
-    mutationFn: () => deleteCustomHeardle(data?.id ?? 'fakeheardleid', session?.user.id ?? 'fakeuserid'),
+    mutationFn: () => deleteCustomHeardle(data?.id ?? 'fakeheardleid'),
     onError: (error: any) => {
       throw new Error(error.message);
     },

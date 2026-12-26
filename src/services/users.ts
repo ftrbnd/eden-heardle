@@ -1,4 +1,5 @@
-import { CustomHeardle, GuessedSong, Statistics, User } from '@prisma/client';
+import { PublicUser } from '@/utils/types';
+import { CustomHeardle, GuessedSong, Statistics } from '@prisma/client';
 
 const USERS_ENDPOINT = '/api/users';
 
@@ -11,7 +12,7 @@ export const getUser = async (id: string | undefined) => {
     });
     if (!response.ok) throw new Error('Failed to get user');
 
-    const { user }: { user: User } = await response.json();
+    const { user }: { user: PublicUser } = await response.json();
     return user;
   } catch (err) {
     throw new Error('Failed to get user');

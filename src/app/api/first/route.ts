@@ -6,10 +6,17 @@ export const dynamic = 'force-dynamic';
 export async function GET() {
   try {
     const first = await prisma.firstCompletedDaily.findMany({
-      include: {
+      // anyone can call this, so never return the whole user, which has their email
+      select: {
+        userId: true,
         user: {
-          include: {
-            statistics: true
+          select: {
+            id: true,
+            statistics: {
+              select: {
+                firstStreak: true
+              }
+            }
           }
         }
       }

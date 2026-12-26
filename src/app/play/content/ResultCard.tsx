@@ -1,9 +1,9 @@
 import { ModalButton } from '@/components/buttons/RedirectButton';
 import { cn, statusSquares, onCustomHeardlePage } from '@/utils/helpers';
-import { DailyAnswer } from '@/utils/types';
+import { DailyAnswer, PublicUser } from '@/utils/types';
 import { faArrowRotateRight, faCopy } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { CustomHeardle, GuessedSong, UnlimitedHeardle, User } from '@prisma/client';
+import { CustomHeardle, GuessedSong, UnlimitedHeardle } from '@prisma/client';
 import { motion } from 'framer-motion';
 import { useTheme } from 'next-themes';
 import Image from 'next/image';
@@ -14,7 +14,7 @@ interface ResultCardProps {
   className?: string;
   song?: DailyAnswer | CustomHeardle | UnlimitedHeardle;
   guessedSong: boolean;
-  customHeardleCreator?: User;
+  customHeardleCreator?: PublicUser;
   otherHeardleGuesses?: GuessedSong[];
   onUnlimitedHeardlePage?: boolean;
   getNewUnlimitedSong?: () => Promise<void>;

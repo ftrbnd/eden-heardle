@@ -17,6 +17,8 @@ export interface DailyAnswer {
   cover: string;
 }
 
+export type PublicUser = Pick<User, 'id' | 'name' | 'image'>;
+
 export interface LocalGuessedSong {
   name: string;
   album?: string;

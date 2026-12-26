@@ -5,7 +5,7 @@ const LEADERBOARD_ENDPOINT = '/api/leaderboard';
 const FIRST_ENDPOINT = '/api/first';
 
 type FirstCompletedWithUserStatistics = Prisma.FirstCompletedDailyGetPayload<{
-  include: { user: { include: { statistics: true } } };
+  select: { userId: true; user: { select: { id: true; statistics: { select: { firstStreak: true } } } } };
 }>;
 
 export const getLeaderboard = async () => {
