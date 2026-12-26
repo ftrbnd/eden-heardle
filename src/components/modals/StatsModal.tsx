@@ -75,7 +75,7 @@ export default function StatsModal() {
               }}
               whileTap={{ scale: 0.9 }}
             >
-              {showSuccess ? 'Copied!' : 'Share'}
+              {showSuccess ? 'Copied' : 'Share'}
               <FontAwesomeIcon icon={faCopy} className="h-6 w-6" />
             </motion.button>
           )}

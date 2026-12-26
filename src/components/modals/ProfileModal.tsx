@@ -1,7 +1,7 @@
 import { faGem } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useQuery } from '@tanstack/react-query';
-import Image from 'next/image';
+import UserAvatar from '@/components/UserAvatar';
 import { useEffect, useRef, MouseEvent } from 'react';
 import StatsGrid from '../StatsGrid';
 import { getStats } from '@/services/users';
@@ -44,7 +44,7 @@ export default function ProfileModal({ user, showProfile, setShowProfile }: { us
           </div>
           <div className="avatar place-self-end">
             <div className="w-16 rounded-full">
-              <Image src={user.image || '/default.png'} alt={`${user.name}'s Avatar`} height={100} width={100} />
+              <UserAvatar src={user.image} alt={`${user.name}'s Avatar`} size={100} />
             </div>
           </div>
         </div>

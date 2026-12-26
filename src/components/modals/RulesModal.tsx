@@ -47,8 +47,8 @@ export default async function RulesModal() {
             <li>Every incorrect guess extends the {"song's"} playback duration by one second.</li>
             <li>The {"tiles'"} icon will change if your guess belongs to the same album.</li>
           </ul>
-          <div className="tooltip" data-tip={'Refresh for a new example!'}>
-            <h3 className="text-lg">
+          <div className="tooltip" data-tip={'Refresh for a new example'}>
+            <h3 className="normal-case text-lg">
               Example:{' '}
               <span className="font-bold">
                 {songs[0]?.name} ({songs[0]?.album})

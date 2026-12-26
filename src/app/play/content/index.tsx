@@ -40,7 +40,7 @@ export default function PlayContent({ children }: { children: ReactNode }) {
     <div className="flex flex-col items-center h-full justify-between">
       {announcement?.showBanner && showBanner && <AnnouncementBanner setShowBanner={setShowBanner} />}
       <Navbar>{children}</Navbar>
-      <div className="flex-1 flex w-full justify-center items-center md:grid md:grid-cols-3 md:gap-16 md:place-items-center">
+      <div className="flex-1 flex w-full justify-center items-center md:grid md:grid-cols-[1fr_minmax(0,28rem)_1fr] md:gap-16 md:place-items-center">
         <Banner desktopOnly data-ad-slot="7787337789" data-ad-format="autorelaxed" />
         <div className="grid grid-rows-2-auto place-items-center gap-1 px-4 h-full w-full md:max-w-md pt-4 md:col-start-2">
           <AnimatePresence>
@@ -53,7 +53,7 @@ export default function PlayContent({ children }: { children: ReactNode }) {
                     <GuessCard key={index} name={song.name} album={song.album || ''} cover={song.cover} correctStatus={song.correctStatus} showAnimation={true} fadeIn={loadedCount === null || index < loadedCount} />
                   ))}
                   {guesses.length === 0 && <WelcomeCard heardleDay={dailySong?.heardleDay} />}
-                  {finishedHeardle(guesses) && remainingGuesses.map(() => <Banner data-ad-slot="3330886325" data-ad-format="auto" data-full-width-responsive="true" isGuessCard />)}
+                  {finishedHeardle(guesses) && remainingGuesses.map((_, index) => <Banner key={`ad-${index}`} data-ad-slot="3330886325" data-ad-format="auto" data-full-width-responsive="true" isGuessCard />)}
                 </>
               )}
             </div>

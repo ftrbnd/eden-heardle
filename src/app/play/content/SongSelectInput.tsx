@@ -55,11 +55,11 @@ const MySongSelectInput = forwardRef<Ref, SelectProps>(function SongSelectInput(
     <select
       ref={ref}
       className="select select-primary w-full md:w-3/5 xl:w-2/5 place-self-center"
-      defaultValue={'Choose a song!'}
+      defaultValue={'Choose a song'}
       onChange={handleSelection}
       disabled={songsPending || songPending || !heardleSong}
     >
-      <option className="default_selection">Choose a song!</option>
+      <option className="default_selection">Choose a song</option>
       {songs?.map((song) => (
         <option key={song.id} value={song.name} disabled={disableOption(song)}>
           {song.name}

@@ -27,6 +27,10 @@ function StatsGrid({ stats, userId, loading }: { stats: LocalStatistics | null |
     refetchIntervalInBackground: true
   });
 
+  // signed out users have no userId, which would otherwise match the not-yet-fetched one
+  const isFirst = userId !== undefined && userId === firstCompletedDaily?.userId;
+  const firstStreak = firstCompletedDaily?.user?.statistics?.firstStreak;
+
   return (
     <div className="grid grid-rows-3 sm:grid-cols-2 gap-2 py-4">
       <StatBox loading={loading} stat={stats?.gamesPlayed ?? 0} title={'Games Played'} icon={faCalendarDays} />
@@ -46,7 +50,7 @@ function StatsGrid({ stats, userId, loading }: { stats: LocalStatistics | null |
       />
       <StatBox loading={loading} stat={stats?.currentStreak ?? 0} title={'Current Streak'} icon={faArrowTrendUp} />
       <StatBox loading={loading} stat={stats?.maxStreak ?? 0} title={'Max Streak'} icon={faTrophy} />
-      {userId === firstCompletedDaily?.userId && <StatBox loading={loading} stat={`Streak: ${firstCompletedDaily?.user?.statistics?.firstStreak}`} title="First!" icon={faStar} isFirst />}
+      {isFirst && firstStreak !== undefined && <StatBox loading={loading} stat={`Streak: ${firstStreak}`} title="First" icon={faStar} isFirst />}
     </div>
   );
 }

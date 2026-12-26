@@ -3,7 +3,7 @@
 import { getFirstCompletedDaily, getLeaderboard } from '@/services/leaderboard';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSession } from 'next-auth/react';
-import Image from 'next/image';
+import UserAvatar from '@/components/UserAvatar';
 import { useEffect, useRef, useState } from 'react';
 import SignInButton from '../buttons/SignInButton';
 import ProfileModal from './ProfileModal';
@@ -30,7 +30,7 @@ function ProfileColumn({ user, isFirst, streak }: { user: LeaderboardUser; isFir
       <div onMouseOver={prefetchUserStats} onClick={() => setShowProfile(true)} className="flex items-center space-x-3 rounded hover:cursor-pointer hover:bg-base-200">
         <div className="avatar p-2">
           <div className="mask mask-squircle w-8 h-8">
-            <Image src={user.image || '/default.png'} alt={`${user.name}'s Avatar`} height={48} width={48} />
+            <UserAvatar src={user.image} alt={`${user.name}'s Avatar`} size={48} />
           </div>
         </div>
         <div className="flex gap-2 justify-center items-center text">
@@ -40,7 +40,7 @@ function ProfileColumn({ user, isFirst, streak }: { user: LeaderboardUser; isFir
               <FontAwesomeIcon className="w-3 h-3 text-accent" icon={faGem} />
             </div>
           )}
-          {isFirst && <div className="badge badge-secondary">First! {`${streak && streak > 1 ? `(${streak})` : ''}`}</div>}
+          {isFirst && <div className="badge badge-secondary">First {`${streak && streak > 1 ? `(${streak})` : ''}`}</div>}
         </div>
       </div>
       {showProfile && <ProfileModal user={user} showProfile={showProfile} setShowProfile={setShowProfile} />}
@@ -64,11 +64,11 @@ const StatTable = ({ type, stat, isPending, isOpen }: { type: IndividualLeaderbo
 
     switch (type) {
       case 'Today':
-        return "No one has completed today's Heardle yet!";
+        return "No one has completed today's Heardle yet";
       case 'WinPct':
-        return 'No one has won a game yet!';
+        return 'No one has won a game yet';
       case 'Accuracy':
-        return 'No one has completed a game yet!';
+        return 'No one has completed a game yet';
       case 'CurStrk':
         return 'There are no active streaks.';
       case 'MaxStrk':
@@ -204,7 +204,7 @@ export default function LeaderboardModal() {
           <>
             <div className="divider mb-0"></div>
             <div className="flex flex-col items-center">
-              <p>Your stats are not stored in the cloud without an account!</p>
+              <p>Your stats are not stored in the cloud without an account</p>
             </div>
             <div className="divider mt-0"></div>
             <div className="flex flex-col items-end">

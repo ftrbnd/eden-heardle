@@ -4,21 +4,20 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faMoon, faSun } from '@fortawesome/free-solid-svg-icons';
 
 import { useTheme } from 'next-themes';
-import { useEffect, useRef } from 'react';
+import { useEffect, useState } from 'react';
 
 export default function ThemeButton() {
-  const { theme, setTheme } = useTheme();
-  const sunButtonRef = useRef<HTMLButtonElement>(null);
-  const moonButtonRef = useRef<HTMLButtonElement>(null);
+  const { resolvedTheme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
 
-  useEffect(() => {
-    sunButtonRef.current?.blur();
-    moonButtonRef.current?.blur();
-  }, [theme]);
+  // the server doesn't know the theme, so wait until mounted to reflect it
+  useEffect(() => setMounted(true), []);
+
+  const isDark = mounted && resolvedTheme === 'dark';
 
   return (
-    <label className="swap swap-rotate">
-      <input type="checkbox" onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')} />
+    <label className="btn join-item swap swap-rotate !inline-grid place-content-center bg-base-200 border-0 hover:bg-base-300">
+      <input type="checkbox" aria-label="Dark mode" checked={isDark} onChange={() => setTheme(isDark ? 'light' : 'dark')} />
       <FontAwesomeIcon icon={faMoon} className="w-6 h-6 swap-on" />
       <FontAwesomeIcon icon={faSun} className="w-6 h-6 swap-off" />
     </label>

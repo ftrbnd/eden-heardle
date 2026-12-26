@@ -14,15 +14,15 @@ export default async function SettingsModal() {
         <h3 className="font-bold text-lg">Settings</h3>
         <div className="flex flex-col py-4 gap-1">
           <div className="flex justify-between">
-            <p>Feedback</p>
-            <a className="link link-accent" href="mailto:giosalas25@gmail.com?subject=EDEN Heardle Feedback" target="_blank">
+            <p className="uppercase">Feedback</p>
+            <a className="link link-accent uppercase" href="mailto:giosalas25@gmail.com?subject=EDEN Heardle Feedback" target="_blank">
               Email
             </a>
           </div>
           <div className="divider m-0"></div>
           <div className="flex justify-between">
-            <p>Community</p>
-            <a className="link link-accent" href="https://discord.gg/futurebound" target="_blank">
+            <p className="uppercase">Community</p>
+            <a className="link link-accent uppercase" href="https://discord.gg/futurebound" target="_blank">
               Discord
             </a>
           </div>

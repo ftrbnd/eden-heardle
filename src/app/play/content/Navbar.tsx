@@ -2,10 +2,11 @@
 
 import { Session } from 'next-auth';
 import { useSession } from 'next-auth/react';
-import Image from 'next/image';
+import UserAvatar from '@/components/UserAvatar';
 import { ReactNode, Suspense, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import ColorSelect from '@/components/buttons/ColorSelect';
 import ThemeButton from '../../../components/buttons/ThemeButton';
 import StatsModal from '../../../components/modals/StatsModal';
 import { LinkButton, ModalButton } from '@/components/buttons/RedirectButton';
@@ -17,7 +18,7 @@ export function ProfileDropdown({ session }: { session: Session | null }) {
     <div className="dropdown dropdown-end">
       <label tabIndex={0} className="btn btn-ghost btn-circle avatar">
         <div className="w-10 rounded-full">
-          <Image src={session?.user.image || '/default.png'} height={100} width={100} alt={`Avatar of ${session?.user.name}`} />
+          <UserAvatar src={session?.user.image} size={100} alt={`Avatar of ${session?.user.name}`} />
         </div>
       </label>
       <ul tabIndex={0} className="menu menu-sm dropdown-content mt-3 z-[1] p-2 shadow bg-base-100 rounded-box w-52">
@@ -30,7 +31,7 @@ export function ProfileDropdown({ session }: { session: Session | null }) {
   );
 }
 
-function Tabs() {
+export function Tabs() {
   const pathname = usePathname();
 
   return (
@@ -83,7 +84,7 @@ export default function Navbar({ children }: { children: ReactNode }) {
             <Tabs />
           </ul>
         </div>
-        <Link href={'/'} className="btn btn-ghost normal-case text-xl px-2 lg:px-4">
+        <Link href={'/'} className="btn btn-ghost text-xl px-2 lg:px-4">
           EDEN Heardle
         </Link>
       </div>
@@ -102,9 +103,11 @@ export default function Navbar({ children }: { children: ReactNode }) {
       </Suspense>
 
       <div className="navbar-end menu menu-horizontal px-1">
-        <li>
+        {/* not in list items, so the menu's styles don't apply to the group */}
+        <div className="join self-center">
           <ThemeButton />
-        </li>
+          <ColorSelect />
+        </div>
         {session ? <ProfileDropdown session={session} /> : <ModalButton title="Settings" modalId="settings_modal" />}
       </div>
     </div>

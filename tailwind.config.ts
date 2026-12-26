@@ -13,9 +13,16 @@ const config: Config = {
 
           accent: '#dc8850',
 
-          neutral: '#36393e',
+          neutral: '#1f2024',
 
-          'base-100': '#424549',
+          // near black, with cards and bars stepping slightly lighter so they stay visible
+          'base-100': '#0b0b0d',
+
+          'base-200': '#151518',
+
+          'base-300': '#212126',
+
+          'base-content': '#e4e4e7',
 
           info: '#3abff8',
 

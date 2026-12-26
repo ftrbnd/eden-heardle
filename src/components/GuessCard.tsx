@@ -30,11 +30,11 @@ const getIcon = (correctStatus: string) => {
 const getTooltip = (correctStatus: string) => {
   switch (correctStatus) {
     case 'CORRECT':
-      return 'You got it!';
+      return 'You got it';
     case 'ALBUM':
       return 'Same album...';
     case 'WRONG':
-      return 'Nope!';
+      return 'Nope';
   }
 };
 
@@ -51,7 +51,7 @@ export function GuessCard({ name, album, cover, correctStatus, showAnimation, fa
         <div className="tooltip" data-tip={`From: ${album}`}>
           <h2 className="card-title text-left">{name}</h2>
         </div>
-        <div className="tooltip tooltip-left" data-tip={getTooltip(correctStatus ?? '')}>
+        <div className={`tooltip tooltip-left ${correctStatus === 'WRONG' ? 'uppercase' : ''}`} data-tip={getTooltip(correctStatus ?? '')}>
           {getIcon(correctStatus ?? '')}
         </div>
       </div>

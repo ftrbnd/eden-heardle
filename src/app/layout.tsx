@@ -3,29 +3,31 @@ import TanstackProvider from '@/context/TanstackProvider';
 import NextThemesProvider from '@/context/NextThemesProvider';
 import './globals.css';
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import localFont from 'next/font/local';
 import { LocalUserProvider } from '@/context/LocalUserProvider';
 import { ReactNode } from 'react';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/next';
-import Script from 'next/script';
+import { ALBUM_STORAGE_KEY, DEFAULT_ALBUM } from '@/utils/albumColors';
 import { clientEnv } from '@/utils/env';
 import { AdsProvider } from '@/context/AdsProvider';
 
-const inter = Inter({ subsets: ['latin'] });
+const peace = localFont({ src: './fonts/peace2020.woff2', fallback: ['Arial', 'sans-serif'] });
 
 export const metadata: Metadata = {
   title: 'EDEN Heardle',
-  description: 'Get 6 chances to guess the EDEN song!'
+  description: 'Get 6 chances to guess the EDEN song'
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <Script async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${clientEnv.NEXT_PUBLIC_GOOGLE_ADSENSE_CLIENT_ID}`} crossOrigin="anonymous" />
+        {/* applies the saved album color before first paint */}
+        <script dangerouslySetInnerHTML={{ __html: `document.documentElement.dataset.accent = localStorage.getItem('${ALBUM_STORAGE_KEY}') || '${DEFAULT_ALBUM}'` }} />
+        <script async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${clientEnv.NEXT_PUBLIC_GOOGLE_ADSENSE_CLIENT_ID}`} crossOrigin="anonymous" />
       </head>
-      <body className={inter.className}>
+      <body className={peace.className}>
         <NextThemesProvider>
           <AuthSessionProvider>
             <TanstackProvider>

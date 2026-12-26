@@ -199,7 +199,7 @@ export default function CustomHeardleModal() {
                   }}
                   whileTap={{ scale: 0.9 }}
                 >
-                  {copied ? 'Copied!' : 'Share'}
+                  {copied ? 'Copied' : 'Share'}
                   <FontAwesomeIcon icon={copied ? faCheck : faLink} />
                 </motion.button>
               </div>
@@ -237,7 +237,7 @@ export default function CustomHeardleModal() {
               </div>
             </div>
             <p className="text-xs text-center text-error">{error}</p>
-            <p className="text-xs text-center text-error">{!session && 'Sign in to create your own!'}</p>
+            <p className="text-xs text-center text-error">{!session && 'Sign in to create your own'}</p>
             <div className="self-end flex gap-2 items-center">
               <motion.button
                 onClick={sendCreateRequest}

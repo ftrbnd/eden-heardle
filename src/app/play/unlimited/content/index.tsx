@@ -38,7 +38,7 @@ export default function UnlimitedPageContent({ children }: PageProps) {
 
       setSongLoading(false);
       setError('');
-      if (songSelectRef.current) songSelectRef.current.value = 'Choose a song!';
+      if (songSelectRef.current) songSelectRef.current.value = 'Choose a song';
     } catch (err: any) {
       setError(err.message);
     }

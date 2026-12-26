@@ -122,11 +122,11 @@ export default function ResultCard({ song, guessedSong, customHeardleCreator, ot
 
   return (
     <motion.div className="self-end card bg-base-100 shadow-xl image-full overflow-hidden mb-4 mt-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 3 }}>
-      <figure>
-        <Image src={song?.cover ?? ''} alt={song?.name ?? 'Song name'} fill style={{ objectFit: 'cover' }} priority />
+      <figure className="relative">
+        {song?.cover && <Image src={song.cover} alt={song.name} fill sizes="(min-width: 768px) 448px, 100vw" style={{ objectFit: 'cover' }} priority />}
       </figure>
       <div className="card-body items-center">
-        <h2 className="font-bold text-center text-lg sm:text-xl md:text-2xl">{guessedSong ? `Great job on ${pathname === '/play' ? "today's" : 'this'} puzzle!` : `The song was ${song?.name}`}</h2>
+        <h2 className="normal-case font-bold text-center text-lg sm:text-xl md:text-2xl">{guessedSong ? `Great job on ${pathname === '/play' ? "today's" : 'this'} puzzle` : `The song was ${song?.name}`}</h2>
         {(onCustomHeardlePage(pathname) || pathname === '/play/unlimited') && otherHeardleGuesses ? (
           <>
             <kbd className="kbd">{statusSquares(otherHeardleGuesses.map((g) => g.correctStatus))}</kbd>
@@ -135,7 +135,7 @@ export default function ResultCard({ song, guessedSong, customHeardleCreator, ot
               {/* due to ModalButton being a list item */}
               {pathname !== '/play/unlimited' && (
                 <button className={`btn ${copied ? 'btn-success' : 'btn-primary'}`} onClick={(e) => copyToClipboard(e)}>
-                  <span className="hidden sm:inline">{copied ? 'Copied!' : 'Share'}</span>
+                  <span className="hidden sm:inline">{copied ? 'Copied' : 'Share'}</span>
                   <FontAwesomeIcon icon={faCopy} className="h-6 w-6" />
                 </button>
               )}
@@ -150,7 +150,7 @@ export default function ResultCard({ song, guessedSong, customHeardleCreator, ot
           </>
         ) : (
           <div className="flex flex-col items-center gap-2 list-none">
-            <p className="text-md">{guessedSong ? 'Check back tomorrow for a new song.' : 'Try again tomorrow!'}</p>
+            <p className="text-md">{guessedSong ? 'Check back tomorrow for a new song.' : 'Try again tomorrow'}</p>
             <Countdown />
             <ModalButton title="View Statistics" modalId="stats_modal" className="btn glass btn-ghost" />
           </div>

@@ -9,7 +9,8 @@ interface LogoProps {
 }
 
 export default function EdenLogo({ height, width }: LogoProps) {
-  const { theme } = useTheme();
+  // resolvedTheme also covers the "system" setting, where theme is never 'dark'
+  const { resolvedTheme } = useTheme();
 
-  return <Image className="self-center" src={`${theme === 'dark' ? '/icon-white.png' : '/icon-black.png'}`} alt="EDEN logo" height={height} width={width} />;
+  return <Image className="self-center" src={`${resolvedTheme === 'dark' ? '/icon-white.png' : '/icon-black.png'}`} alt="EDEN logo" height={height} width={width} />;
 }
