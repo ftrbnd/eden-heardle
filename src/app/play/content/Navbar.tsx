@@ -1,11 +1,14 @@
 'use client';
 
+import { faGear } from '@fortawesome/free-solid-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Session } from 'next-auth';
 import { useSession } from 'next-auth/react';
-import Image from 'next/image';
-import { ReactNode, useEffect } from 'react';
+import UserAvatar from '@/components/UserAvatar';
+import { ReactNode, Suspense, useEffect } from 'react';
 import Link from 'next/link';
-import { usePathname, useSearchParams } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import ColorSelect from '@/components/buttons/ColorSelect';
 import ThemeButton from '../../../components/buttons/ThemeButton';
 import StatsModal from '../../../components/modals/StatsModal';
 import { LinkButton, ModalButton } from '@/components/buttons/RedirectButton';
@@ -17,7 +20,7 @@ export function ProfileDropdown({ session }: { session: Session | null }) {
     <div className="dropdown dropdown-end">
       <label tabIndex={0} className="btn btn-ghost btn-circle avatar">
         <div className="w-10 rounded-full">
-          <Image src={session?.user.image || '/default.png'} height={100} width={100} alt={`Avatar of ${session?.user.name}`} />
+          <UserAvatar src={session?.user.image} size={100} alt={`Avatar of ${session?.user.name}`} />
         </div>
       </label>
       <ul tabIndex={0} className="menu menu-sm dropdown-content mt-3 z-[1] p-2 shadow bg-base-100 rounded-box w-52">
@@ -30,7 +33,17 @@ export function ProfileDropdown({ session }: { session: Session | null }) {
   );
 }
 
-function Tabs() {
+// an icon on phones, where there isn't room for the word
+export function SettingsButton() {
+  return (
+    <ModalButton title="" modalId="settings_modal">
+      <FontAwesomeIcon icon={faGear} className="w-6 h-6 sm:hidden" />
+      <span className="sr-only sm:not-sr-only">Settings</span>
+    </ModalButton>
+  );
+}
+
+export function Tabs() {
   const pathname = usePathname();
 
   return (
@@ -48,18 +61,27 @@ function Tabs() {
   );
 }
 
-export default function Navbar({ children }: { children: ReactNode }) {
-  const { data: session } = useSession();
-  const searchParams = useSearchParams();
-  const openRules = searchParams.get('rules');
+// useSearchParams() client-renders everything up to the nearest Suspense boundary, so keep it in its own
+function OpenRulesFromUrl() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const openRules = useSearchParams().get('rules');
 
   useEffect(() => {
-    if (openRules === 'true') {
-      const modal = document.getElementById('rules_modal') as HTMLDialogElement;
-      if (!modal.open) modal.showModal();
-    }
-  }, [openRules]);
+    if (openRules !== 'true') return;
 
+    const modal = document.getElementById('rules_modal') as HTMLDialogElement;
+    if (!modal.open) modal.showModal();
+
+    // remove the query param once the modal is open
+    router.replace(pathname);
+  }, [openRules, pathname, router]);
+
+  return null;
+}
+
+export default function Navbar({ children }: { children: ReactNode }) {
+  const { data: session } = useSession();
   return (
     <div className="navbar bg-base-200">
       <div className="navbar-start">
@@ -74,7 +96,7 @@ export default function Navbar({ children }: { children: ReactNode }) {
             <Tabs />
           </ul>
         </div>
-        <Link href={'/'} className="btn btn-ghost normal-case text-xl px-2 lg:px-4">
+        <Link href={'/'} className="btn btn-ghost text-xl text-primary px-2 lg:px-4">
           EDEN Heardle
         </Link>
       </div>
@@ -88,12 +110,17 @@ export default function Navbar({ children }: { children: ReactNode }) {
       {/* children are modal server components, stats modal is client component */}
       {children}
       <StatsModal />
+      <Suspense fallback={null}>
+        <OpenRulesFromUrl />
+      </Suspense>
 
       <div className="navbar-end menu menu-horizontal px-1">
-        <li>
+        {/* not in list items, so the menu's styles don't apply to the group */}
+        <div className="join self-center">
           <ThemeButton />
-        </li>
-        {session ? <ProfileDropdown session={session} /> : <ModalButton title="Settings" modalId="settings_modal" />}
+          <ColorSelect />
+        </div>
+        {session ? <ProfileDropdown session={session} /> : <SettingsButton />}
       </div>
     </div>
   );

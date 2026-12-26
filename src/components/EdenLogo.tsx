@@ -1,6 +1,3 @@
-'use client';
-
-import { useTheme } from 'next-themes';
 import Image from 'next/image';
 
 interface LogoProps {
@@ -8,8 +5,7 @@ interface LogoProps {
   width: number;
 }
 
+// inverted by CSS in dark mode: the server can't know the theme, so picking a file in JS mismatches on load
 export default function EdenLogo({ height, width }: LogoProps) {
-  const { theme } = useTheme();
-
-  return <Image className="self-center" src={`${theme === 'dark' ? '/icon-white.png' : '/icon-black.png'}`} alt="EDEN logo" height={height} width={width} />;
+  return <Image className="self-center [[data-theme=dark]_&]:invert" src="/icon-black.png" alt="EDEN logo" height={height} width={width} />;
 }

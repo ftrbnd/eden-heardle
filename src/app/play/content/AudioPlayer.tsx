@@ -1,14 +1,14 @@
 'use client';
 
-import { LocalGuessedSong } from '@/utils/types';
+import { DailyHeardle, LocalGuessedSong } from '@/utils/types';
 import { finishedHeardle } from '@/utils/helpers';
 import { IconDefinition, faPause, faPlay } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { CustomHeardle, DailySong, GuessedSong, UnlimitedHeardle } from '@prisma/client';
+import { CustomHeardle, GuessedSong, UnlimitedHeardle } from '@prisma/client';
 import { useEffect, useRef, useState } from 'react';
 
 interface AudioProps {
-  song?: DailySong | CustomHeardle | UnlimitedHeardle;
+  song?: DailyHeardle | CustomHeardle | UnlimitedHeardle;
   songPending: boolean;
   guesses?: GuessedSong[] | LocalGuessedSong[] | null;
 }
@@ -48,6 +48,8 @@ export default function AudioPlayer({ song, songPending, guesses }: AudioProps) 
     };
   });
 
+  const loadingNextSong = !!song && 'updating' in song && song.updating;
+
   const pauseSong = () => {
     if (audioRef.current) {
       audioRef.current.pause();
@@ -77,7 +79,7 @@ export default function AudioPlayer({ song, songPending, guesses }: AudioProps) 
 
   return (
     <div className="flex flex-col items-center gap-2 w-full">
-      <progress className="progress progress-primary w-full md:w-3/5 xl:w-2/5" value={second} max="6"></progress>
+      <progress className="progress progress-primary w-full md:w-3/5 xl:w-2/5" value={loadingNextSong ? undefined : second} max="6"></progress>
       {error && <p className="text-error">{error}</p>}
 
       <div className="flex justify-between pt-2 w-full md:w-3/5 xl:w-2/5">

@@ -5,7 +5,7 @@ const LEADERBOARD_ENDPOINT = '/api/leaderboard';
 const FIRST_ENDPOINT = '/api/first';
 
 type FirstCompletedWithUserStatistics = Prisma.FirstCompletedDailyGetPayload<{
-  include: { user: { include: { statistics: true } } };
+  select: { userId: true; user: { select: { id: true; statistics: { select: { firstStreak: true } } } } };
 }>;
 
 export const getLeaderboard = async () => {
@@ -33,25 +33,5 @@ export const getFirstCompletedDaily = async () => {
     return first;
   } catch (err) {
     throw new Error(`Failed to get FirstCompletedDaily`);
-  }
-};
-
-export const updateFirstCompletedDaily = async (userId: string | undefined) => {
-  try {
-    if (!userId) throw new Error('User id required');
-
-    const response = await fetch(FIRST_ENDPOINT, {
-      method: 'PATCH',
-      body: JSON.stringify({ userId }),
-      cache: 'no-store'
-    });
-    if (!response.ok) throw new Error('Failed to update FirstCompletedDaily');
-
-    const { first }: { first: FirstCompletedWithUserStatistics } = await response.json();
-    return first;
-  } catch (error) {
-    console.log(error);
-
-    throw new Error('Failed to update FirstCompletedDaily table');
   }
 };

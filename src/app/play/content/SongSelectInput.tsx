@@ -1,25 +1,31 @@
 'use client';
 
+import SongCombobox from '@/components/SongCombobox';
 import useGuesses from '@/hooks/useGuesses';
-import useSongs from '@/hooks/useSongs';
-import { LocalGuessedSong } from '@/utils/types';
-import { finishedHeardle } from '@/utils/helpers';
+import { DailyHeardle, LocalGuessedSong } from '@/utils/types';
+import { UPDATING_MESSAGE, finishedHeardle } from '@/utils/helpers';
 import { createId } from '@paralleldrive/cuid2';
-import { Song, DailySong, CustomHeardle, GuessedSong, UnlimitedHeardle } from '@prisma/client';
-import { useEffect, ChangeEvent, Dispatch, SetStateAction, useRef, forwardRef } from 'react';
+import { Song, CustomHeardle, GuessedSong, UnlimitedHeardle } from '@prisma/client';
+import { useEffect, useState, Dispatch, SetStateAction } from 'react';
 
 interface SelectProps {
-  heardleSong?: DailySong | CustomHeardle | UnlimitedHeardle;
+  // the daily song doesn't include its name: the server checks those guesses
+  heardleSong?: DailyHeardle | CustomHeardle | UnlimitedHeardle;
   songPending: boolean;
   guesses: GuessedSong[] | LocalGuessedSong[];
   setOtherGuesses?: Dispatch<SetStateAction<GuessedSong[]>>;
 }
 
-type Ref = HTMLSelectElement;
-
-const MySongSelectInput = forwardRef<Ref, SelectProps>(function SongSelectInput({ heardleSong, songPending, guesses, setOtherGuesses }, ref) {
-  const { songs, songsPending } = useSongs();
+export default function SongSelectInput({ heardleSong, songPending, guesses, setOtherGuesses }: SelectProps) {
   const { submitGuess } = useGuesses();
+  const [notice, setNotice] = useState('');
+
+  useEffect(() => {
+    if (!notice) return;
+
+    const timeout = setTimeout(() => setNotice(''), 5000);
+    return () => clearTimeout(timeout);
+  }, [notice]);
 
   useEffect(() => {
     if (guesses && finishedHeardle(guesses) && !setOtherGuesses) {
@@ -28,45 +34,38 @@ const MySongSelectInput = forwardRef<Ref, SelectProps>(function SongSelectInput(
     }
   }, [guesses, setOtherGuesses]);
 
-  const handleSelection = (event: ChangeEvent<HTMLSelectElement>) => {
-    function getCorrectStatus(song: Song) {
-      return song.name === heardleSong?.name ? 'CORRECT' : song?.album === heardleSong?.album ? 'ALBUM' : 'WRONG';
-    }
+  const updating = !!heardleSong && 'updating' in heardleSong && heardleSong.updating;
+  const message = updating ? UPDATING_MESSAGE : notice;
 
-    if (event.target.className === 'default_selection') return;
-
-    // find song object that was selected
-    const selectedSong = songs?.find((song) => song.name === event.target.value);
-    if (!selectedSong) return;
-
-    if (!setOtherGuesses) {
-      submitGuess(selectedSong, getCorrectStatus(selectedSong));
-    } else {
-      setOtherGuesses((prev) => [...prev, { ...selectedSong, correctStatus: getCorrectStatus(selectedSong), id: createId(), guessListId: createId() }]);
-    }
+  // disable the song if it has already been selected, a guess is being checked or the game is over
+  const disableOption = (song: Song) => {
+    return guesses.some((guess) => guess.name === song.name || guess.correctStatus === 'PENDING') || finishedHeardle(guesses);
   };
 
-  // disable the song if it has already been selected or the user has completed today's heardle
-  const disableOption = (song: Song) => {
-    return guesses.some((guess) => guess.name === song.name) || finishedHeardle(guesses);
+  const selectSong = (selectedSong: Song) => {
+    if (!setOtherGuesses) {
+      setNotice('');
+      submitGuess(selectedSong, (heardleSong as DailyHeardle).heardleDay)
+        // the loading message follows the daily song, so it isn't kept as a notice
+        .catch((err: Error) => setNotice(err.message === UPDATING_MESSAGE ? '' : err.message));
+      return;
+    }
+
+    // unlimited and custom heardles aren't ranked, so they're checked here
+    const answer = heardleSong as CustomHeardle | UnlimitedHeardle;
+    const correctStatus = selectedSong.name === answer.name ? 'CORRECT' : selectedSong.album === answer.album ? 'ALBUM' : 'WRONG';
+
+    setOtherGuesses((prev) => [...prev, { ...selectedSong, correctStatus, id: createId(), guessListId: createId() }]);
   };
 
   return (
-    <select
-      ref={ref}
-      className="select select-primary w-full md:w-3/5 xl:w-2/5 place-self-center"
-      defaultValue={'Choose a song!'}
-      onChange={handleSelection}
-      disabled={songsPending || songPending || !heardleSong}
-    >
-      <option className="default_selection">Choose a song!</option>
-      {songs?.map((song) => (
-        <option key={song.id} value={song.name} disabled={disableOption(song)}>
-          {song.name}
-        </option>
-      ))}
-    </select>
+    <div className="flex w-full flex-col items-center gap-1">
+      {message && (
+        <p role="alert" className="text-sm text-warning">
+          {message}
+        </p>
+      )}
+      <SongCombobox className="md:w-3/5 xl:w-2/5" opensUpward disabled={songPending || !heardleSong || updating} isOptionDisabled={disableOption} onSelect={selectSong} />
+    </div>
   );
-});
-
-export default MySongSelectInput;
+}

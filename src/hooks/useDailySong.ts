@@ -5,7 +5,8 @@ const useDailySong = () => {
   const { data: dailySong, isPending: dailySongPending } = useQuery({
     queryKey: ['daily'],
     queryFn: getDailySong,
-    refetchInterval: 30000, // 30 seconds,
+    // every 30 seconds, or every 2 while the next song is loading
+    refetchInterval: (query) => (query.state.data?.updating ? 2000 : 30000),
     refetchIntervalInBackground: true
   });
 

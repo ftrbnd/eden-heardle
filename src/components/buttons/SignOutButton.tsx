@@ -8,7 +8,7 @@ import { motion } from 'framer-motion';
 export default function SignOutButton({ styled }: { styled: boolean }) {
   return (
     <motion.button
-      className={`${styled && 'btn btn-secondary btn-outline'}`}
+      className={styled ? 'btn btn-secondary btn-outline' : 'uppercase'}
       onClick={() => signOut()}
       whileHover={{
         scale: 1.1,

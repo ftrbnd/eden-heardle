@@ -1,13 +1,14 @@
+import ModalBox from './ModalBox';
 import { faGem } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { User } from '@prisma/client';
 import { useQuery } from '@tanstack/react-query';
-import Image from 'next/image';
+import UserAvatar from '@/components/UserAvatar';
 import { useEffect, useRef, MouseEvent } from 'react';
 import StatsGrid from '../StatsGrid';
 import { getStats } from '@/services/users';
+import { LeaderboardUser } from '@/utils/types';
 
-export default function ProfileModal({ user, showProfile, setShowProfile }: { user: User; showProfile: boolean; setShowProfile: (show: boolean) => void }) {
+export default function ProfileModal({ user, showProfile, setShowProfile }: { user: LeaderboardUser; showProfile: boolean; setShowProfile: (show: boolean) => void }) {
   const modalRef = useRef<HTMLDialogElement | null>(null);
 
   const { data: userStats, isPending } = useQuery({
@@ -29,8 +30,8 @@ export default function ProfileModal({ user, showProfile, setShowProfile }: { us
   };
 
   return (
-    <dialog ref={modalRef} id={`profile_${user.id}_modal`} className="modal modal-bottom sm:modal-middle">
-      <div className="modal-box min-w-min max-h-80 sm:max-h-max">
+    <dialog ref={modalRef} id={`profile_${user.id}_modal`} className="modal modal-middle">
+      <ModalBox className="min-w-min max-h-[80dvh]">
         <div className="grid grid-cols-2">
           <div className="flex justify-start items-center gap-2">
             <div className="tooltip" data-tip={user.name}>
@@ -44,12 +45,13 @@ export default function ProfileModal({ user, showProfile, setShowProfile }: { us
           </div>
           <div className="avatar place-self-end">
             <div className="w-16 rounded-full">
-              <Image src={user.image || '/default.png'} alt={`${user.name}'s Avatar`} height={100} width={100} />
+              <UserAvatar src={user.image} alt={`${user.name}'s Avatar`} size={100} />
             </div>
           </div>
         </div>
-        {!isPending && userStats && <StatsGrid stats={userStats} userId={user.id} />}
-      </div>
+        {/* empty cards hold their place while loading, so the modal doesn't jump */}
+        {(isPending || userStats) && <StatsGrid stats={userStats} userId={user.id} loading={isPending} />}
+      </ModalBox>
 
       <form method="dialog" className="modal-backdrop">
         <button onClick={(e) => closeModal(e)}>Close</button>

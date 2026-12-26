@@ -11,6 +11,8 @@ interface GuessCardProps {
   cover: string;
   correctStatus?: 'CORRECT' | 'ALBUM' | 'WRONG' | string;
   showAnimation: boolean;
+  fadeIn?: boolean; // fade in place instead of sliding up
+  showTooltip?: boolean; // keep the result's tooltip open without hovering
 }
 
 const getIcon = (correctStatus: string) => {
@@ -29,17 +31,20 @@ const getIcon = (correctStatus: string) => {
 const getTooltip = (correctStatus: string) => {
   switch (correctStatus) {
     case 'CORRECT':
-      return 'You got it!';
+      return 'You got it';
     case 'ALBUM':
       return 'Same album...';
     case 'WRONG':
-      return 'Nope!';
+      return 'Nope';
   }
 };
 
-export function GuessCard({ name, album, cover, correctStatus, showAnimation }: GuessCardProps) {
+export function GuessCard({ name, album, cover, correctStatus, showAnimation, fadeIn, showTooltip }: GuessCardProps) {
+  const hidden = fadeIn ? { opacity: 0 } : { y: '100vh' };
+  const visible = fadeIn ? { opacity: 1 } : { y: 0 };
+
   return (
-    <motion.div className="card card-side bg-base-200 shadow-xl w-full max-h-[54px]" initial={showAnimation && { y: '100vh' }} animate={showAnimation && { y: 0 }}>
+    <motion.div className="card card-side bg-base-200 shadow-xl w-full max-h-[54px]" initial={showAnimation && hidden} animate={showAnimation && visible} transition={fadeIn ? { duration: 0.6 } : undefined}>
       <figure>
         <Image src={cover} alt={name} height={50} width={50} />
       </figure>
@@ -47,7 +52,7 @@ export function GuessCard({ name, album, cover, correctStatus, showAnimation }: 
         <div className="tooltip" data-tip={`From: ${album}`}>
           <h2 className="card-title text-left">{name}</h2>
         </div>
-        <div className="tooltip tooltip-left" data-tip={getTooltip(correctStatus ?? '')}>
+        <div className={`tooltip tooltip-left ${showTooltip ? 'tooltip-open' : ''} ${correctStatus === 'WRONG' ? 'uppercase' : ''}`} data-tip={getTooltip(correctStatus ?? '')}>
           {getIcon(correctStatus ?? '')}
         </div>
       </div>

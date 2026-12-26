@@ -1,12 +1,12 @@
-import { GuessedSong, Song, Statistics } from '@prisma/client';
+import { GuessedSong, Song } from '@prisma/client';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSession } from 'next-auth/react';
 import { createId } from '@paralleldrive/cuid2';
 import { GuessType } from '@/utils/types';
-import { correctlyGuessedHeardle } from '@/utils/helpers';
+import { finishedHeardle } from '@/utils/helpers';
 import useLocalUser from './useLocalUser';
-import { getGuessedSongs, updateGuessedSongs, updateStats } from '@/services/users';
-import { updateFirstCompletedDaily } from '@/services/leaderboard';
+import { getGuessedSongs } from '@/services/users';
+import { checkDailyGuess } from '@/services/songs';
 
 const useGuesses = () => {
   const { data: session, status: sessionStatus } = useSession();
@@ -21,60 +21,15 @@ const useGuesses = () => {
     refetchIntervalInBackground: true
   });
 
-  const statsMutation = useMutation({
-    mutationFn: (guessedSong: boolean) => updateStats(guessedSong, session?.user.id),
-    onMutate: async (guessedSong: boolean) => {
-      await queryClient.cancelQueries({ queryKey: ['stats'] });
-
-      const prevStats = queryClient.getQueryData<Statistics>(['stats']);
-      if (prevStats) {
-        let gameAccuracy = 0;
-        // find index of first green square
-        const greenSquareIndex = sessionGuesses?.findIndex((guess) => guess.correctStatus === 'CORRECT');
-        // calculate accuracy for this game [0,6]
-        gameAccuracy = greenSquareIndex === -1 ? 0 : 6 - (greenSquareIndex ?? 6);
-
-        queryClient.setQueryData<Statistics>(['stats'], {
-          ...prevStats,
-          gamesPlayed: prevStats.gamesPlayed + 1,
-          gamesWon: guessedSong ? prevStats.gamesWon + 1 : prevStats.gamesWon,
-          currentStreak: guessedSong ? prevStats.currentStreak + 1 : 0,
-          maxStreak: Math.max(prevStats.maxStreak, guessedSong ? prevStats.currentStreak + 1 : 0),
-          accuracy: prevStats.accuracy + gameAccuracy
-        });
-      }
-
-      return { prevStats };
-    },
-    onError: (error, _variables, context) => {
-      console.error('STATS MUTATION ERROR: ', error);
-      queryClient.setQueryData(['guesses'], context?.prevStats);
-    },
-    onSettled: async () => {
-      await queryClient.invalidateQueries({ queryKey: ['stats'] });
-      await queryClient.invalidateQueries({ queryKey: ['leaderboard'] });
-    }
-  });
-
-  const firstMutation = useMutation({
-    mutationFn: () => updateFirstCompletedDaily(session?.user.id),
-    onError: (error, _variables, context) => {
-      console.error('FIRSTCOMPLETED MUTATION ERROR: ', error);
-    },
-    onSettled: async () => {
-      await queryClient.invalidateQueries({ queryKey: ['first'] });
-    }
-  });
-
+  // the server checks the guess and saves it, along with statistics once the game ends
   const guessMutation = useMutation({
-    mutationFn: (newGuess: GuessedSong) => updateGuessedSongs(newGuess, session?.user.id),
-    onMutate: async (newGuess: GuessedSong) => {
+    mutationFn: async ({ song, day }: { song: Song; day: number | null }): Promise<GuessedSong[]> => (await checkDailyGuess(song.id, day)).guesses,
+    onMutate: async ({ song }) => {
       await queryClient.cancelQueries({ queryKey: ['guesses'] });
 
       const prevGuesses = queryClient.getQueryData<GuessedSong[]>(['guesses']);
-      if (prevGuesses) {
-        queryClient.setQueryData<GuessedSong[]>(['guesses'], (oldGuesses) => (oldGuesses ? [...oldGuesses, newGuess] : oldGuesses));
-      }
+      // shown right away, with the result filled in by the response
+      queryClient.setQueryData<GuessedSong[]>(['guesses'], [...(prevGuesses ?? []), { ...song, correctStatus: 'PENDING', id: createId(), guessListId: createId() }]);
 
       return { prevGuesses };
     },
@@ -83,27 +38,27 @@ const useGuesses = () => {
       queryClient.setQueryData(['guesses'], context?.prevGuesses);
     },
     onSuccess: async (newGuesses) => {
-      if (correctlyGuessedHeardle(newGuesses)) {
-        if (session?.user) await firstMutation.mutateAsync();
-        await statsMutation.mutateAsync(true);
-      } else if (newGuesses?.length === 6 && newGuesses.at(-1)?.correctStatus !== 'CORRECT') {
-        await statsMutation.mutateAsync(false);
-      }
+      queryClient.setQueryData(['guesses'], newGuesses);
 
-      await queryClient.invalidateQueries({ queryKey: ['guesses'] });
+      if (finishedHeardle(newGuesses)) {
+        await Promise.all(['stats', 'leaderboard', 'first'].map((key) => queryClient.invalidateQueries({ queryKey: [key] })));
+      }
     }
   });
 
-  const submitGuess = async (guessedSong: Song, correctStatus: 'CORRECT' | 'WRONG' | 'ALBUM') => {
-    if (session) {
-      await guessMutation.mutateAsync({ ...guessedSong, id: createId(), guessListId: createId(), correctStatus });
-    } else {
-      localUser.updateGuesses({
-        name: guessedSong.name,
-        album: guessedSong.album ?? '',
-        cover: guessedSong.cover,
-        correctStatus
-      });
+  // throws with a message to show the player if the guess wasn't accepted
+  const submitGuess = async (song: Song, day: number | null) => {
+    try {
+      if (session) {
+        await guessMutation.mutateAsync({ song, day });
+      } else {
+        await localUser.submitGuess(song, day);
+      }
+    } catch (err) {
+      // the day may have changed
+      queryClient.invalidateQueries({ queryKey: ['daily'] });
+      queryClient.invalidateQueries({ queryKey: ['guesses'] });
+      throw err;
     }
   };
 

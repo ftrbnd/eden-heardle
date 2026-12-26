@@ -9,6 +9,12 @@ export async function GET(_req: NextRequest, { params }: { params: { id: string 
     const user = await prisma.user.findUnique({
       where: {
         id
+      },
+      // anyone can call this, so never add the email
+      select: {
+        id: true,
+        name: true,
+        image: true
       }
     });
     if (!user) return NextResponse.json({ error: 'User not found' }, { status: 404 });

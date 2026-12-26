@@ -1,20 +1,20 @@
 'use client';
 
+import ModalBox from './ModalBox';
 import { getFirstCompletedDaily, getLeaderboard } from '@/services/leaderboard';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSession } from 'next-auth/react';
-import Image from 'next/image';
-import { useState } from 'react';
+import UserAvatar from '@/components/UserAvatar';
+import { useEffect, useRef, useState } from 'react';
 import SignInButton from '../buttons/SignInButton';
-import { User } from '@prisma/client';
 import ProfileModal from './ProfileModal';
 import { faGem } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { statusSquares } from '@/utils/helpers';
 import { getStats } from '@/services/users';
-import { IndividualLeaderboardStat } from '@/utils/types';
+import { IndividualLeaderboardStat, LeaderboardUser } from '@/utils/types';
 
-function ProfileColumn({ user, isFirst, streak }: { user: User; isFirst: boolean; streak?: number }) {
+function ProfileColumn({ user, isFirst, streak }: { user: LeaderboardUser; isFirst: boolean; streak?: number }) {
   const [showProfile, setShowProfile] = useState(false);
 
   const queryClient = useQueryClient();
@@ -31,7 +31,7 @@ function ProfileColumn({ user, isFirst, streak }: { user: User; isFirst: boolean
       <div onMouseOver={prefetchUserStats} onClick={() => setShowProfile(true)} className="flex items-center space-x-3 rounded hover:cursor-pointer hover:bg-base-200">
         <div className="avatar p-2">
           <div className="mask mask-squircle w-8 h-8">
-            <Image src={user.image || '/default.png'} alt={`${user.name}'s Avatar`} height={48} width={48} />
+            <UserAvatar src={user.image} alt={`${user.name}'s Avatar`} size={48} />
           </div>
         </div>
         <div className="flex gap-2 justify-center items-center text">
@@ -41,7 +41,7 @@ function ProfileColumn({ user, isFirst, streak }: { user: User; isFirst: boolean
               <FontAwesomeIcon className="w-3 h-3 text-accent" icon={faGem} />
             </div>
           )}
-          {isFirst && <div className="badge badge-secondary">First! {`${streak && streak > 1 ? `(${streak})` : ''}`}</div>}
+          {isFirst && <div className="badge badge-secondary">First {`${streak && streak > 1 ? `(${streak})` : ''}`}</div>}
         </div>
       </div>
       {showProfile && <ProfileModal user={user} showProfile={showProfile} setShowProfile={setShowProfile} />}
@@ -59,29 +59,29 @@ const LoadingTableRow = () => {
   );
 };
 
-const StatTable = ({ type, stat, isPending }: { type: IndividualLeaderboardStat['type']; stat?: IndividualLeaderboardStat[]; isPending: boolean }) => {
+const StatTable = ({ type, stat, isPending, isOpen }: { type: IndividualLeaderboardStat['type']; stat?: IndividualLeaderboardStat[]; isPending: boolean; isOpen: boolean }) => {
   const getEmptyTableNotice = () => {
-    if (!stat) return 'Statistics unavailable.';
+    if (!stat) return 'Statistics unavailable';
 
     switch (type) {
       case 'Today':
-        return "No one has completed today's Heardle yet!";
+        return "No one has completed today's Heardle yet";
       case 'WinPct':
-        return 'No one has won a game yet!';
+        return 'No one has won a game yet';
       case 'Accuracy':
-        return 'No one has completed a game yet!';
+        return 'No one has completed a game yet';
       case 'CurStrk':
-        return 'There are no active streaks.';
+        return 'There are no active streaks';
       case 'MaxStrk':
-        return 'No max streaks available yet.';
+        return 'No max streaks available yet';
     }
   };
 
   const { data: firstCompletedDaily } = useQuery({
     queryKey: ['first'],
     queryFn: getFirstCompletedDaily,
-    refetchInterval: 30000, // 30 seconds,
-    refetchIntervalInBackground: true
+    enabled: isOpen,
+    refetchInterval: 30000 // 30 seconds
   });
 
   if (isPending)
@@ -118,21 +118,21 @@ const StatTable = ({ type, stat, isPending }: { type: IndividualLeaderboardStat[
   );
 };
 
-function Tabs() {
+function Tabs({ isOpen }: { isOpen: boolean }) {
   const [activeTab, setActiveTab] = useState<IndividualLeaderboardStat['type']>('Today');
 
   const { data: leaderboard, isPending: leaderboardPending } = useQuery({
     queryKey: ['leaderboard'],
     queryFn: getLeaderboard,
-    refetchInterval: 30000, // 30 seconds,
-    refetchIntervalInBackground: true
+    enabled: isOpen,
+    refetchInterval: 30000 // 30 seconds
   });
 
   const { data: firstCompletedDaily } = useQuery({
     queryKey: ['first'],
     queryFn: getFirstCompletedDaily,
-    refetchInterval: 30000, // 30 seconds,
-    refetchIntervalInBackground: true
+    enabled: isOpen,
+    refetchInterval: 30000 // 30 seconds
   });
 
   const getActiveStat = () => {
@@ -175,24 +175,37 @@ function Tabs() {
           </p>
         </div>
       </div>
-      <StatTable stat={getActiveStat()} isPending={leaderboardPending} type={activeTab} />
+      <StatTable stat={getActiveStat()} isPending={leaderboardPending} type={activeTab} isOpen={isOpen} />
     </div>
   );
 }
 
 export default function LeaderboardModal() {
   const { data: session } = useSession();
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const [isOpen, setIsOpen] = useState(false);
+
+  // <dialog> has no "open" event, so watch the attribute that showModal() and close() toggle
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    const observer = new MutationObserver(() => setIsOpen(dialog.open));
+    observer.observe(dialog, { attributeFilter: ['open'] });
+
+    return () => observer.disconnect();
+  }, []);
 
   return (
-    <dialog id="leaderboard_modal" className="modal modal-bottom sm:modal-middle">
-      <div className="modal-box h-2/5 sm:h-3/5">
+    <dialog ref={dialogRef} id="leaderboard_modal" className="modal modal-middle">
+      <ModalBox className="h-[70dvh] sm:h-3/5">
         <h3 className="font-bold text-lg">Leaderboard</h3>
-        <Tabs />
+        <Tabs isOpen={isOpen} />
         {!session && (
           <>
             <div className="divider mb-0"></div>
             <div className="flex flex-col items-center">
-              <p>Your stats are not stored in the cloud without an account!</p>
+              <p>Your stats are not stored in the cloud without an account</p>
             </div>
             <div className="divider mt-0"></div>
             <div className="flex flex-col items-end">
@@ -200,7 +213,7 @@ export default function LeaderboardModal() {
             </div>
           </>
         )}
-      </div>
+      </ModalBox>
 
       <form method="dialog" className="modal-backdrop">
         <button>Close</button>

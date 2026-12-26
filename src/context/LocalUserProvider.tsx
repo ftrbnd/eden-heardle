@@ -1,7 +1,9 @@
 'use client';
 
 import useDailySong from '@/hooks/useDailySong';
-import { LocalUser, LocalGuessedSong, LocalStatistics, LocalUserState } from '@/utils/types';
+import { GUESS_TOKEN_KEY, checkDailyGuess } from '@/services/songs';
+import { CorrectStatus, LocalUser, LocalGuessedSong, LocalStatistics, LocalUserState } from '@/utils/types';
+import { Song } from '@prisma/client';
 import { PropsWithChildren, createContext, useEffect, useState } from 'react';
 
 const initialUser: LocalUser = {
@@ -20,6 +22,7 @@ export const LocalUserContext = createContext<LocalUserState | null>(null);
 
 export const LocalUserProvider = (props: PropsWithChildren) => {
   const [user, setUser] = useState<LocalUser>(initialUser);
+  const [pendingGuess, setPendingGuess] = useState<LocalGuessedSong | null>(null);
 
   const { dailySong } = useDailySong();
 
@@ -149,6 +152,22 @@ export const LocalUserProvider = (props: PropsWithChildren) => {
     }
   };
 
+  // shows the guess right away, and saves it once the server has checked it
+  const submitGuess = async (song: Song, day: number | null) => {
+    const guess = { name: song.name, album: song.album ?? '', cover: song.cover };
+    setPendingGuess({ ...guess, correctStatus: 'PENDING' });
+
+    try {
+      const { correctStatus, token }: { correctStatus: CorrectStatus; token: string } = await checkDailyGuess(song.id, day);
+      localStorage.setItem(GUESS_TOKEN_KEY, token);
+      updateGuesses({ ...guess, correctStatus });
+    } finally {
+      setPendingGuess(null);
+    }
+  };
+
+  const guesses = pendingGuess ? [...user.guesses, pendingGuess] : user.guesses;
+
   // FOR DEV ONLY:
   // const reset = () => {
   //   localStorage.setItem('eden_heardle_last_logged_in', '0');
@@ -173,5 +192,5 @@ export const LocalUserProvider = (props: PropsWithChildren) => {
   //   );
   // };
 
-  return <LocalUserContext.Provider value={{ statistics: user.statistics, guesses: user.guesses, name: user.name, updateGuesses }}>{props.children}</LocalUserContext.Provider>;
+  return <LocalUserContext.Provider value={{ statistics: user.statistics, guesses, name: user.name, submitGuess }}>{props.children}</LocalUserContext.Provider>;
 };

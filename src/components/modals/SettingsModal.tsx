@@ -1,3 +1,4 @@
+import ModalBox from './ModalBox';
 import { options } from '@/app/api/auth/[...nextauth]/options';
 import { getServerSession } from 'next-auth';
 import SignInButton from '../buttons/SignInButton';
@@ -9,20 +10,20 @@ export default async function SettingsModal() {
   const year = new Date().getUTCFullYear();
 
   return (
-    <dialog id="settings_modal" className="modal modal-bottom sm:modal-middle">
-      <div className="modal-box min-w-min max-h-80 sm:max-h-max">
+    <dialog id="settings_modal" className="modal modal-middle">
+      <ModalBox className="min-w-min max-h-[80dvh]">
         <h3 className="font-bold text-lg">Settings</h3>
         <div className="flex flex-col py-4 gap-1">
           <div className="flex justify-between">
-            <p>Feedback</p>
-            <a className="link link-accent" href="mailto:giosalas25@gmail.com?subject=EDEN Heardle Feedback" target="_blank">
+            <p className="uppercase">Feedback</p>
+            <a className="link link-accent uppercase" href="mailto:giosalas25@gmail.com?subject=EDEN Heardle Feedback" target="_blank">
               Email
             </a>
           </div>
           <div className="divider m-0"></div>
           <div className="flex justify-between">
-            <p>Community</p>
-            <a className="link link-accent" href="https://discord.gg/futurebound" target="_blank">
+            <p className="uppercase">Community</p>
+            <a className="link link-accent uppercase" href="https://discord.gg/futurebound" target="_blank">
               Discord
             </a>
           </div>
@@ -32,7 +33,7 @@ export default async function SettingsModal() {
         </div>
         <p className="font-bold text-xs">© {year} giosalad</p>
         <div className="flex flex-col items-end">{session ? <SignOutButton styled /> : <SignInButton />}</div>
-      </div>
+      </ModalBox>
 
       <form method="dialog" className="modal-backdrop">
         <button>Close</button>
