@@ -36,7 +36,7 @@ export default function LoadingHomePage() {
               })}
             </h4>
             <h5 className="text-sm">No. ?</h5>
-            <h6 className="text-sm font-light">Created by giosalad</h6>
+            <h6 className="text-sm font-light">Created by @giosalad</h6>
           </div>
         </div>
       </div>

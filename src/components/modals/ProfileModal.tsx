@@ -1,3 +1,4 @@
+import ModalBox from './ModalBox';
 import { faGem } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useQuery } from '@tanstack/react-query';
@@ -30,7 +31,7 @@ export default function ProfileModal({ user, showProfile, setShowProfile }: { us
 
   return (
     <dialog ref={modalRef} id={`profile_${user.id}_modal`} className="modal modal-bottom sm:modal-middle">
-      <div className="modal-box min-w-min max-h-80 sm:max-h-max">
+      <ModalBox className="min-w-min max-h-80 sm:max-h-max">
         <div className="grid grid-cols-2">
           <div className="flex justify-start items-center gap-2">
             <div className="tooltip" data-tip={user.name}>
@@ -49,7 +50,7 @@ export default function ProfileModal({ user, showProfile, setShowProfile }: { us
           </div>
         </div>
         {!isPending && userStats && <StatsGrid stats={userStats} userId={user.id} />}
-      </div>
+      </ModalBox>
 
       <form method="dialog" className="modal-backdrop">
         <button onClick={(e) => closeModal(e)}>Close</button>

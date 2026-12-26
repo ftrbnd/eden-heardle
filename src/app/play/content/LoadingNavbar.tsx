@@ -1,11 +1,10 @@
 'use client';
 
-import { ModalButton } from '@/components/buttons/RedirectButton';
 import ColorSelect from '@/components/buttons/ColorSelect';
 import ThemeButton from '@/components/buttons/ThemeButton';
 import { useSession } from 'next-auth/react';
 import Link from 'next/link';
-import { ProfileDropdown, Tabs } from './Navbar';
+import { ProfileDropdown, SettingsButton, Tabs } from './Navbar';
 
 // Mirrors Navbar, without the modals. Links that open them do nothing until the page has loaded
 export default function LoadingNavbar() {
@@ -37,7 +36,7 @@ export default function LoadingNavbar() {
           <ThemeButton />
           <ColorSelect />
         </div>
-        <div className="contents pointer-events-none">{session ? <ProfileDropdown session={session} /> : <ModalButton title="Settings" modalId="settings_modal" />}</div>
+        <div className="contents pointer-events-none">{session ? <ProfileDropdown session={session} /> : <SettingsButton />}</div>
       </div>
     </div>
   );

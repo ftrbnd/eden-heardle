@@ -24,7 +24,7 @@ export default function NotFound() {
                 year: 'numeric'
               })}
             </h4>
-            <h6 className="text-sm font-light">Created by giosalad</h6>
+            <h6 className="text-sm font-light">Created by @giosalad</h6>
           </div>
         </div>
       </div>

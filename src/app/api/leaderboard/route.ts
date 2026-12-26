@@ -4,6 +4,9 @@ import { LeaderboardStats } from '@/utils/types';
 import { GuessedSong } from '@prisma/client';
 import { NextResponse } from 'next/server';
 
+// at most one decimal place, so whole numbers stay whole
+const toPercent = (ratio: number) => Math.round(ratio * 1000) / 10;
+
 export const dynamic = 'force-dynamic';
 
 function guessStatuses(songs: GuessedSong[]): string[] {
@@ -67,13 +70,13 @@ export async function GET() {
       // win percentages and accuracies (minimum of 2 games played)
       if (userStat.gamesPlayed >= 2) {
         leaderboard.winPercentages.push({
-          data: Math.round(((userStat?.gamesWon ?? 0) / (userStat?.gamesPlayed || 1)) * 100),
+          data: toPercent((userStat?.gamesWon ?? 0) / (userStat?.gamesPlayed || 1)),
           user,
           type: 'WinPct'
         });
 
         leaderboard.accuracies.push({
-          data: Math.round(((userStat.accuracy ?? 0) / (userStat.gamesPlayed * 6)) * 100),
+          data: toPercent((userStat.accuracy ?? 0) / (userStat.gamesPlayed * 6)),
           user,
           type: 'Accuracy'
         });

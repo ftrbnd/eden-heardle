@@ -1,3 +1,4 @@
+import ModalBox from './ModalBox';
 import { options } from '@/app/api/auth/[...nextauth]/options';
 import { getServerSession } from 'next-auth';
 import SignInButton from '../buttons/SignInButton';
@@ -10,7 +11,7 @@ export default async function SettingsModal() {
 
   return (
     <dialog id="settings_modal" className="modal modal-bottom sm:modal-middle">
-      <div className="modal-box min-w-min max-h-80 sm:max-h-max">
+      <ModalBox className="min-w-min max-h-80 sm:max-h-max">
         <h3 className="font-bold text-lg">Settings</h3>
         <div className="flex flex-col py-4 gap-1">
           <div className="flex justify-between">
@@ -32,7 +33,7 @@ export default async function SettingsModal() {
         </div>
         <p className="font-bold text-xs">© {year} giosalad</p>
         <div className="flex flex-col items-end">{session ? <SignOutButton styled /> : <SignInButton />}</div>
-      </div>
+      </ModalBox>
 
       <form method="dialog" className="modal-backdrop">
         <button>Close</button>

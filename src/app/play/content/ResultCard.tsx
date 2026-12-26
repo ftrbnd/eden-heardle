@@ -130,7 +130,7 @@ export default function ResultCard({ song, guessedSong, customHeardleCreator, ot
         {(onCustomHeardlePage(pathname) || pathname === '/play/unlimited') && otherHeardleGuesses ? (
           <>
             <kbd className="kbd">{statusSquares(otherHeardleGuesses.map((g) => g.correctStatus))}</kbd>
-            {onCustomHeardlePage(pathname) && <p className="text-md">Created by {customHeardleCreator?.name}</p>}
+            {onCustomHeardlePage(pathname) && <p className="text-md">Created by @{customHeardleCreator?.name}</p>}
             <div className="flex gap-2 list-none">
               {/* due to ModalButton being a list item */}
               {pathname !== '/play/unlimited' && (

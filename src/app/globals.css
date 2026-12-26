@@ -119,3 +119,30 @@ html[data-accent='dark'][data-theme='dark'] {
   --a: 69.08% 0.2073 42.23;
   --ac: 14.48% 0.0000 0.00;
 }
+
+/* custom heardle range picker: the thumb is as wide as the selected clip */
+.clip-range {
+  @apply h-8 w-full cursor-grab appearance-none rounded-lg bg-base-300;
+}
+.clip-range::-webkit-slider-thumb {
+  @apply h-8 appearance-none rounded-lg border-0 bg-primary;
+  width: var(--clip-width);
+}
+.clip-range::-moz-range-thumb {
+  @apply h-8 rounded-lg border-0 bg-primary;
+  width: var(--clip-width);
+}
+.clip-range:disabled {
+  @apply cursor-default opacity-40;
+}
+/* shows the clip of a heardle that already exists */
+.clip-range.clip-range-readonly {
+  @apply pointer-events-none opacity-100;
+}
+
+/* the dark page is near black, so modals and what's in them sit a few shades lighter */
+html[data-theme='dark'] .modal-box {
+  --b1: 22.86% 0.0096 285.6; /* #1c1c21 */
+  --b2: 27.52% 0.0110 285.7; /* #27272d */
+  --b3: 33.21% 0.0140 285.6; /* #35353d */
+}

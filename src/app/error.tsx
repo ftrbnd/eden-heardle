@@ -36,7 +36,7 @@ export default function Error({ error, reset }: ErrorProps) {
                 year: 'numeric'
               })}
             </h4>
-            <h6 className="text-sm font-light">Created by giosalad</h6>
+            <h6 className="text-sm font-light">Created by @giosalad</h6>
           </div>
         </div>
       </div>

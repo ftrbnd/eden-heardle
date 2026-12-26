@@ -1,5 +1,7 @@
 'use client';
 
+import { faGear } from '@fortawesome/free-solid-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Session } from 'next-auth';
 import { useSession } from 'next-auth/react';
 import UserAvatar from '@/components/UserAvatar';
@@ -28,6 +30,16 @@ export function ProfileDropdown({ session }: { session: Session | null }) {
         </li>
       </ul>
     </div>
+  );
+}
+
+// an icon on phones, where there isn't room for the word
+export function SettingsButton() {
+  return (
+    <ModalButton title="" modalId="settings_modal">
+      <FontAwesomeIcon icon={faGear} className="w-6 h-6 sm:hidden" />
+      <span className="sr-only sm:not-sr-only">Settings</span>
+    </ModalButton>
   );
 }
 
@@ -108,7 +120,7 @@ export default function Navbar({ children }: { children: ReactNode }) {
           <ThemeButton />
           <ColorSelect />
         </div>
-        {session ? <ProfileDropdown session={session} /> : <ModalButton title="Settings" modalId="settings_modal" />}
+        {session ? <ProfileDropdown session={session} /> : <SettingsButton />}
       </div>
     </div>
   );

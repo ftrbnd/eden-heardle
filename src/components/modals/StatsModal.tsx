@@ -1,5 +1,6 @@
 'use client';
 
+import ModalBox from './ModalBox';
 import SignInButton from '../buttons/SignInButton';
 import { MouseEvent, useState } from 'react';
 import { faCopy, faRankingStar } from '@fortawesome/free-solid-svg-icons';
@@ -47,7 +48,7 @@ export default function StatsModal() {
 
   return (
     <dialog id="stats_modal" className="modal modal-bottom sm:modal-middle">
-      <div className="modal-box min-w-min max-h-80 sm:max-h-max">
+      <ModalBox className="min-w-min max-h-80 sm:max-h-max">
         <h3 className="font-bold text-lg">Statistics</h3>
         <StatsGrid stats={stats} userId={session?.user.id} loading={loadingStats} />
 
@@ -80,7 +81,7 @@ export default function StatsModal() {
             </motion.button>
           )}
         </div>
-      </div>
+      </ModalBox>
 
       <form method="dialog" className="modal-backdrop">
         <button>Close</button>

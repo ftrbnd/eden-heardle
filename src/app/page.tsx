@@ -79,7 +79,11 @@ export default async function Home() {
               <EdenLogo height={50} width={50} />
               <h1 className="text-4xl md:text-5xl font-bold whitespace-nowrap">EDEN Heardle</h1>
             </div>
-            {user && <h2 className="text-2xl md:text-3xl font-semibold">Hello {user?.name}</h2>}
+            {user && (
+              <h2 className="text-2xl md:text-3xl font-semibold">
+                Hello <span className="text-primary">{user.name}</span>
+              </h2>
+            )}
             <p className="py-2 md:py-6">{getConditionalDescription()}</p>
             <div className="flex justify-center gap-2">
               {!user && (
@@ -99,7 +103,7 @@ export default async function Home() {
                 })}
               </h4>
               <h5 className="text-sm">No. {dayNumber}</h5>
-              <h6 className="text-sm font-light">Created by giosalad</h6>
+              <h6 className="text-sm font-light">Created by @giosalad</h6>
             </div>
           </div>
         </div>

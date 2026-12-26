@@ -1,80 +1,35 @@
 'use client';
 
+import ModalBox from './ModalBox';
 import { faCheck, faCloudArrowUp, faLink, faTrash, faUpRightFromSquare } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Song } from '@prisma/client';
 import { useSession } from 'next-auth/react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ChangeEvent, MouseEvent, useState } from 'react';
-import { Session } from 'next-auth';
+import { CSSProperties, MouseEvent, useState } from 'react';
 import SignInButton from '../buttons/SignInButton';
 import { motion } from 'framer-motion';
 import useCustomHeardle from '@/hooks/useCustomHeardle';
+import SongCombobox from '../SongCombobox';
 import useSongs from '@/hooks/useSongs';
 
-interface SelectProps {
-  onSongSelect: (song: Song) => void;
-  session: Session | null;
-}
-
-function SelectSong({ onSongSelect, session }: SelectProps) {
-  const { songs, songsPending } = useSongs();
-
-  const handleSelection = (event: ChangeEvent<HTMLSelectElement>) => {
-    const song = songs?.find((song) => song.name === event.target.value);
-    if (!song) return;
-
-    onSongSelect(song);
-  };
-
-  return (
-    <div className="form-control w-full">
-      <label className="label">
-        <span className="label-text font-semibold">Choose a song</span>
-      </label>
-      <select
-        className="select select-primary w-full place-self-center"
-        defaultValue={'Choose a Song'}
-        disabled={songsPending || !session}
-        // disabled
-        onChange={handleSelection}
-      >
-        <option disabled>Choose a song</option>
-        {songs?.map((song) => (
-          <option
-            key={song.id}
-            value={song.name}
-            disabled={!session}
-            // disabled
-          >
-            {song.name}
-          </option>
-        ))}
-      </select>
-    </div>
-  );
-}
-
 interface CardProps {
-  selectedSong: Song | null;
+  selectedSong: Song;
 }
 
 function SelectedSongCard({ selectedSong }: CardProps) {
   return (
-    <div className="card card-side bg-base-100 shadow-xl w-full">
-      <figure>
-        <Image src={selectedSong?.cover ?? '/default_song.png'} alt="Cover of selected song" height={500} width={500} />
+    // the song art sits behind the name, like the card for an existing heardle
+    <div className="card image-full isolate shrink-0 overflow-hidden bg-base-200 shadow-xl w-full">
+      <figure className="relative">
+        <Image src={selectedSong.cover} alt="" fill sizes="(min-width: 640px) 448px, 100vw" style={{ objectFit: 'cover' }} />
       </figure>
-      <div className="flex items-center w-full px-4">
-        {selectedSong ? (
-          <Link href={selectedSong.link} target="_blank" className="card-title text-left link link-primary w-full">
-            {selectedSong?.name}
-            <FontAwesomeIcon icon={faUpRightFromSquare} className="h-3 w-3" />
-          </Link>
-        ) : (
-          <h2 className="card-title text-left">{'...'}</h2>
-        )}
+      <div className="card-body">
+        <Link href={selectedSong.link} target="_blank" className="card-title text-left link link-primary w-full">
+          {selectedSong.name}
+          <FontAwesomeIcon icon={faUpRightFromSquare} className="h-3 w-3" />
+        </Link>
       </div>
     </div>
   );
@@ -89,6 +44,50 @@ const formatTime = (seconds: number) => {
   return `${formattedMinutes}:${formattedSeconds}`;
 };
 
+interface RangeProps {
+  // lets a <label> name the slider
+  id?: string;
+  duration: number;
+  startTime: number;
+  // leave out to only show the clip
+  onChange?: (startTime: number) => void;
+}
+
+// the thumb is the 6 second clip itself, so its start and end move together
+function RangePicker({ id, duration, startTime, onChange }: RangeProps) {
+  const max = Math.max(duration - 6, 0);
+  const progress = max ? startTime / max : 0;
+  // as wide as 6 seconds of the song, but never too small to grab
+  const clipWidth = `max(${duration ? Math.min(600 / duration, 100) : 0}%, 2rem)`;
+
+  return (
+    <div className="w-full">
+      {/* sits over the clip, staying inside the track at both ends */}
+      <p className="relative w-max text-sm font-semibold whitespace-nowrap" style={{ left: `${progress * 100}%`, transform: `translateX(-${progress * 100}%)` }}>
+        {formatTime(startTime)} - {formatTime(startTime + 6)}
+      </p>
+      <input
+        type="range"
+        id={id}
+        aria-label={id ? undefined : 'Selected range'}
+        aria-valuetext={`${formatTime(startTime)} to ${formatTime(startTime + 6)}`}
+        className={`clip-range ${onChange ? '' : 'clip-range-readonly'}`}
+        style={{ '--clip-width': clipWidth } as CSSProperties}
+        min={0}
+        max={max}
+        step="1"
+        value={startTime}
+        onChange={(e) => onChange?.(parseInt(e.target.value))}
+        disabled={!duration || !onChange}
+      />
+      <div className="flex justify-between text-xs opacity-70">
+        <span>{formatTime(0)}</span>
+        <span>{formatTime(duration)}</span>
+      </div>
+    </div>
+  );
+}
+
 export default function CustomHeardleModal() {
   const [selectedSong, setSelectedSong] = useState<Song | null>(null);
   const [startTime, setStartTime] = useState<number>(0);
@@ -98,6 +97,42 @@ export default function CustomHeardleModal() {
 
   const { data: session } = useSession();
   const customHeardle = useCustomHeardle();
+  const { songs } = useSongs();
+
+  // a new start time picked for the existing heardle, not saved yet
+  const [newStartTime, setNewStartTime] = useState<number | null>(null);
+  const [confirming, setConfirming] = useState(false);
+  const rangeChanged = newStartTime !== null && newStartTime !== customHeardle.data?.startTime;
+
+  const changeRange = (time: number | null) => {
+    setNewStartTime(time);
+    setConfirming(false);
+  };
+
+  // a heardle can't be edited and each user can only have one, so the old one is deleted first
+  const sendUpdateRequest = async () => {
+    const song = songs?.find((song) => song.name === customHeardle.data?.name);
+    if (!song || newStartTime === null) return setError("Couldn't update the range");
+
+    try {
+      await customHeardle.remove();
+    } catch (error: any) {
+      return setError(error.message);
+    }
+
+    // the create form takes over from here, so keep the choice in it in case creating fails
+    setSelectedSong(song);
+    setStartTime(newStartTime);
+    changeRange(null);
+    setError('');
+
+    try {
+      await customHeardle.create(song, newStartTime);
+      setSelectedSong(null);
+    } catch (error: any) {
+      setError('Your old Heardle was deleted, but the new one failed. Press Generate to try again.');
+    }
+  };
 
   const handleSelection = (song: Song) => {
     setSelectedSong(song);
@@ -114,7 +149,8 @@ export default function CustomHeardleModal() {
 
     try {
       const newLink = await customHeardle.create(selectedSong, startTime);
-      await navigator.clipboard.writeText(newLink);
+      // the server always links to the live site, so keep only its path
+      await navigator.clipboard.writeText(`${window.location.origin}${new URL(newLink).pathname}`);
 
       setSelectedSong(null);
       setError('');
@@ -134,6 +170,7 @@ export default function CustomHeardleModal() {
     try {
       await customHeardle.remove();
 
+      changeRange(null);
       setSelectedSong(null);
       setError('');
     } catch (error: any) {
@@ -147,7 +184,7 @@ export default function CustomHeardleModal() {
 
     setCopied(true);
 
-    await navigator.clipboard.writeText(`https://eden-heardle.io/play/${customHeardle.data?.id}`);
+    await navigator.clipboard.writeText(`${window.location.origin}/play/${customHeardle.data?.id}`);
 
     setTimeout(() => {
       setCopied(false);
@@ -156,84 +193,84 @@ export default function CustomHeardleModal() {
 
   return (
     <dialog id="custom_heardle_modal" className="modal modal-bottom sm:modal-middle">
-      <div className="modal-box h-2/5 sm:h-min">
+      <ModalBox className="h-2/5 sm:h-min">
         <h3 className="font-bold text-lg">
           {'Custom Heardle '}
           {/* <span className="badge badge-md badge-warning">{'Temporarily disabled'}</span> */}
         </h3>
         {customHeardle.data ? (
-          <div className="card sm:card-side bg-base-200 shadow-xl mt-4">
-            <figure>
-              <Image src={customHeardle.data.cover} alt="Album" width={500} height={500} />
-            </figure>
-            <div className="card-body">
-              <h2 className="card-title">{customHeardle.data.name}</h2>
-              <h3 className="font-semibold">{`${formatTime(customHeardle.data.startTime)} - ${formatTime(customHeardle.data.startTime + 6)}`}</h3>
-              <div className="card-actions justify-around md:justify-end">
-                <div className="tooltip sm:tooltip-left" data-tip="Delete this Heardle to create a new one">
-                  <motion.button
-                    onClick={sendDeleteRequest}
-                    className="btn btn-sm btn-error"
-                    disabled={customHeardle.deleteLoading}
-                    // disabled
-                    whileHover={{
-                      scale: 1.1,
-                      transition: {
-                        duration: 0.2
-                      }
-                    }}
-                    whileTap={{ scale: 0.9 }}
-                  >
-                    Delete
-                    {customHeardle.deleteLoading ? <span className="loading loading-spinner"></span> : <FontAwesomeIcon icon={faTrash} />}
-                  </motion.button>
+          <>
+            {/* the song art sits behind the details, like the result card */}
+            <div className="card image-full isolate shrink-0 overflow-hidden bg-base-200 shadow-xl mt-4">
+              <figure className="relative">
+                <Image src={customHeardle.data.cover} alt="" fill sizes="(min-width: 640px) 448px, 100vw" style={{ objectFit: 'cover' }} />
+              </figure>
+              <div className="card-body">
+                <h2 className="card-title">{customHeardle.data.name}</h2>
+                <span className="label-text font-semibold uppercase">Selected Range</span>
+                <RangePicker duration={customHeardle.data.duration ?? 0} startTime={newStartTime ?? customHeardle.data.startTime} onChange={changeRange} />
+              </div>
+            </div>
+            {/* below the card, where the buttons have the full width */}
+            <div className="flex flex-col gap-2 mt-4">
+              {rangeChanged && !confirming && (
+                <button onClick={() => setConfirming(true)} className="btn btn-sm btn-primary self-center">
+                  Update range
+                  <FontAwesomeIcon icon={faCloudArrowUp} />
+                </button>
+              )}
+              {rangeChanged && confirming && (
+                <div className="flex flex-col items-center gap-2">
+                  <p className="text-xs text-center">This replaces your Heardle, so its old link will stop working.</p>
+                  <div className="join">
+                    <button onClick={() => changeRange(null)} className="btn btn-sm btn-outline join-item">
+                      Cancel
+                    </button>
+                    <button onClick={sendUpdateRequest} className="btn btn-sm btn-primary join-item" disabled={customHeardle.deleteLoading}>
+                      Confirm
+                      {customHeardle.deleteLoading && <span className="loading loading-spinner"></span>}
+                    </button>
+                  </div>
                 </div>
-                <motion.button
-                  onClick={(e) => copyToClipboard(e)}
-                  className={`btn btn-sm ${copied ? 'btn-success' : 'btn-primary'}`}
-                  whileHover={{
-                    scale: 1.1,
-                    transition: {
-                      duration: 0.2
-                    }
-                  }}
-                  whileTap={{ scale: 0.9 }}
-                >
-                  {copied ? 'Copied' : 'Share'}
-                  <FontAwesomeIcon icon={copied ? faCheck : faLink} />
-                </motion.button>
+              )}
+              <div className="flex justify-center">
+                {/* no hover scaling here, so the joined buttons don't overlap */}
+                <div className="join">
+                  <div className="tooltip before:max-w-[11rem]" data-tip="Delete this Heardle to create a new one">
+                    <button onClick={sendDeleteRequest} className="btn btn-sm btn-outline btn-error join-item" disabled={customHeardle.deleteLoading}>
+                      Delete
+                      {customHeardle.deleteLoading ? <span className="loading loading-spinner"></span> : <FontAwesomeIcon icon={faTrash} />}
+                    </button>
+                  </div>
+                  <Link
+                    href={`/play/${customHeardle.data.id}`}
+                    className="btn btn-sm btn-outline btn-secondary join-item"
+                    // the modal would otherwise stay open over the page being visited
+                    onClick={() => (document.getElementById('custom_heardle_modal') as HTMLDialogElement).close()}
+                  >
+                    Visit
+                    <FontAwesomeIcon icon={faUpRightFromSquare} />
+                  </Link>
+                  <button onClick={(e) => copyToClipboard(e)} className={`btn btn-sm join-item ${copied ? 'btn-success' : 'btn-primary'}`}>
+                    {copied ? 'Copied' : 'Share'}
+                    <FontAwesomeIcon icon={copied ? faCheck : faLink} />
+                  </button>
+                </div>
               </div>
               <p className="text-xs text-center text-error">{error}</p>
             </div>
-          </div>
+          </>
         ) : (
           <div className="flex flex-col gap-2">
-            <SelectSong onSongSelect={handleSelection} session={session} />
-            <SelectedSongCard selectedSong={selectedSong} />
+            <SongCombobox onSelect={handleSelection} disabled={!session} />
+            {selectedSong && <SelectedSongCard selectedSong={selectedSong} />}
             <div>
               <div className="form-control w-full">
-                <label className="label">
-                  <span className="label-text font-semibold">Set song range</span>
+                <label className="label" htmlFor="clip_start">
+                  <span className="label-text font-semibold uppercase">Set song range</span>
                   {startTime === (selectedSong?.duration ?? 0) - 6 && <span className="label-text-alt">{'Song must be 6 seconds'}</span>}
                 </label>
-                <input
-                  type="range"
-                  className="range"
-                  min={0}
-                  max={(selectedSong?.duration ?? 0) - 6}
-                  step="1"
-                  value={startTime}
-                  onChange={(e) => setStartTime(parseInt(e.target.value))}
-                  disabled={!selectedSong}
-                  // disabled
-                />
-
-                <div className="flex justify-between items-center">
-                  <p>
-                    Range: {formatTime(startTime)} - {formatTime(startTime + 6)}
-                  </p>
-                  <p>{formatTime(selectedSong?.duration ?? 0)}</p>
-                </div>
+                <RangePicker id="clip_start" duration={selectedSong?.duration ?? 0} startTime={startTime} onChange={setStartTime} />
               </div>
             </div>
             <p className="text-xs text-center text-error">{error}</p>
@@ -259,7 +296,7 @@ export default function CustomHeardleModal() {
             </div>
           </div>
         )}
-      </div>
+      </ModalBox>
 
       <form method="dialog" className="modal-backdrop">
         <button>Close</button>

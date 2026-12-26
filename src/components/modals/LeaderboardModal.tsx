@@ -1,5 +1,6 @@
 'use client';
 
+import ModalBox from './ModalBox';
 import { getFirstCompletedDaily, getLeaderboard } from '@/services/leaderboard';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSession } from 'next-auth/react';
@@ -197,7 +198,7 @@ export default function LeaderboardModal() {
 
   return (
     <dialog ref={dialogRef} id="leaderboard_modal" className="modal modal-bottom sm:modal-middle">
-      <div className="modal-box h-2/5 sm:h-3/5">
+      <ModalBox className="h-2/5 sm:h-3/5">
         <h3 className="font-bold text-lg">Leaderboard</h3>
         <Tabs isOpen={isOpen} />
         {!session && (
@@ -212,7 +213,7 @@ export default function LeaderboardModal() {
             </div>
           </>
         )}
-      </div>
+      </ModalBox>
 
       <form method="dialog" className="modal-backdrop">
         <button>Close</button>

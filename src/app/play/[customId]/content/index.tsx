@@ -28,7 +28,9 @@ export default function CustomHeardlePageContent({ params, children }: PageProps
     error: songError
   } = useQuery({
     queryKey: ['customHeardle', params.customId],
-    queryFn: () => getOtherCustomHeardle(params.customId)
+    queryFn: () => getOtherCustomHeardle(params.customId),
+    // a deleted heardle won't come back, so show the message right away
+    retry: false
   });
 
   const { data: customHeardleCreator, error: creatorError } = useQuery({
@@ -46,7 +48,7 @@ export default function CustomHeardlePageContent({ params, children }: PageProps
             {customGuesses.map((song, index) => (
               <GuessCard key={index} name={song.name} album={song.album || ''} cover={song.cover} correctStatus={song.correctStatus} showAnimation={true} />
             ))}
-            {customGuesses.length === 0 && <WelcomeCard heardleType="CUSTOM" customHeardleCreator={customHeardleCreator?.name} error={songError || creatorError} />}
+            {customGuesses.length === 0 && <WelcomeCard heardleType="CUSTOM" customHeardleCreator={customHeardleCreator?.name} error={(songError || creatorError)?.message} />}
           </div>
         </AnimatePresence>
 

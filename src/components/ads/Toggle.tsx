@@ -12,7 +12,7 @@ export default function Toggle() {
 
   return (
     <div className="flex justify-between">
-      <p>Show ads</p>
+      <p className="uppercase">Show ads</p>
       <input type="checkbox" className="toggle toggle-success" onChange={handleChange} checked={preference} />
     </div>
   );

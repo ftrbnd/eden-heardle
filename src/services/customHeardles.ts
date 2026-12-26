@@ -5,15 +5,12 @@ const CUSTOM_HEARDLE_ENDPOINT_EXPRESS = clientEnv.NEXT_PUBLIC_EXPRESS_URL;
 const CUSTOM_HEARDLE_ENDPOINT_NEXT = '/api/customHeardles';
 
 export const getOtherCustomHeardle = async (heardleId: string) => {
-  try {
-    const response = await fetch(`${CUSTOM_HEARDLE_ENDPOINT_NEXT}/${heardleId}`);
-    if (!response.ok) throw new Error(`Failed to get Custom Heardle #${heardleId}`);
+  const response = await fetch(`${CUSTOM_HEARDLE_ENDPOINT_NEXT}/${heardleId}`);
+  if (response.status === 404) throw new Error('This Custom Heardle no longer exists');
+  if (!response.ok) throw new Error('Failed to get this Custom Heardle');
 
-    const { customHeardle }: { customHeardle: CustomHeardle } = await response.json();
-    return customHeardle;
-  } catch (err) {
-    throw new Error(`Failed to get Custom Heardle #${heardleId}`);
-  }
+  const { customHeardle }: { customHeardle: CustomHeardle } = await response.json();
+  return customHeardle;
 };
 
 export const createCustomHeardle = async (song: Song, startTime: number, userId: string) => {

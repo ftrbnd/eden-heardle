@@ -12,6 +12,7 @@ interface GuessCardProps {
   correctStatus?: 'CORRECT' | 'ALBUM' | 'WRONG' | string;
   showAnimation: boolean;
   fadeIn?: boolean; // fade in place instead of sliding up
+  showTooltip?: boolean; // keep the result's tooltip open without hovering
 }
 
 const getIcon = (correctStatus: string) => {
@@ -38,7 +39,7 @@ const getTooltip = (correctStatus: string) => {
   }
 };
 
-export function GuessCard({ name, album, cover, correctStatus, showAnimation, fadeIn }: GuessCardProps) {
+export function GuessCard({ name, album, cover, correctStatus, showAnimation, fadeIn, showTooltip }: GuessCardProps) {
   const hidden = fadeIn ? { opacity: 0 } : { y: '100vh' };
   const visible = fadeIn ? { opacity: 1 } : { y: 0 };
 
@@ -51,7 +52,7 @@ export function GuessCard({ name, album, cover, correctStatus, showAnimation, fa
         <div className="tooltip" data-tip={`From: ${album}`}>
           <h2 className="card-title text-left">{name}</h2>
         </div>
-        <div className={`tooltip tooltip-left ${correctStatus === 'WRONG' ? 'uppercase' : ''}`} data-tip={getTooltip(correctStatus ?? '')}>
+        <div className={`tooltip tooltip-left ${showTooltip ? 'tooltip-open' : ''} ${correctStatus === 'WRONG' ? 'uppercase' : ''}`} data-tip={getTooltip(correctStatus ?? '')}>
           {getIcon(correctStatus ?? '')}
         </div>
       </div>

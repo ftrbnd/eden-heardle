@@ -19,6 +19,9 @@ function StatBox({ stat, title, icon, tooltip, loading, isFirst }: { stat: any; 
   );
 }
 
+// at most one decimal place, so whole numbers stay whole
+const toPercent = (ratio: number) => Math.round(ratio * 1000) / 10;
+
 function StatsGrid({ stats, userId, loading }: { stats: LocalStatistics | null | undefined; userId?: string; loading?: boolean }) {
   const { data: firstCompletedDaily } = useQuery({
     queryKey: ['first'],
@@ -36,14 +39,14 @@ function StatsGrid({ stats, userId, loading }: { stats: LocalStatistics | null |
       <StatBox loading={loading} stat={stats?.gamesPlayed ?? 0} title={'Games Played'} icon={faCalendarDays} />
       <StatBox
         loading={loading}
-        stat={Math.round(((stats?.gamesWon ?? 0) / (stats?.gamesPlayed || 1)) * 100)}
+        stat={toPercent((stats?.gamesWon ?? 0) / (stats?.gamesPlayed || 1))}
         title={'Win Percentage'}
         icon={faPercent}
         tooltip={`${stats?.gamesWon ?? 0} games won`}
       />
       <StatBox
         loading={loading}
-        stat={Math.round(((stats?.accuracy ?? 0) / ((stats?.gamesPlayed || 1) * 6)) * 100)}
+        stat={toPercent((stats?.accuracy ?? 0) / ((stats?.gamesPlayed || 1) * 6))}
         title={'Accuracy'}
         icon={faBullseye}
         tooltip={`${(stats?.gamesPlayed ?? 0) * 6 - (stats?.accuracy ?? 0)} incorrect guesses overall`}
