@@ -1,10 +1,27 @@
-import { User } from '@prisma/client';
+import { Song, User } from '@prisma/client';
+
+// 'PENDING' while the server is still checking the guess
+export type CorrectStatus = 'CORRECT' | 'ALBUM' | 'WRONG';
+
+// what the client gets about today's song before finishing
+export interface DailyHeardle {
+  heardleDay: number | null;
+  link: string;
+  // true while the server is switching to the next song
+  updating: boolean;
+}
+
+export interface DailyAnswer {
+  name: string;
+  album: string | null;
+  cover: string;
+}
 
 export interface LocalGuessedSong {
   name: string;
   album?: string;
   cover: string;
-  correctStatus: 'CORRECT' | 'ALBUM' | 'WRONG';
+  correctStatus: CorrectStatus | 'PENDING';
 }
 
 export interface LocalStatistics {
@@ -25,7 +42,7 @@ export type LocalUserState = {
   statistics: LocalUser['statistics'];
   guesses: LocalUser['guesses'];
   name?: LocalUser['name'];
-  updateGuesses: (guess: LocalGuessedSong) => void;
+  submitGuess: (song: Song, day: number | null) => Promise<void>;
 };
 
 /////////////////////////////////////////////////////////

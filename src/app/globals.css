@@ -22,10 +22,10 @@ h3,
   text-transform: uppercase;
 }
 
-/* album colors: override daisyUI's color variables. Light mode darkens the secondary and accent shades so they stay readable */
+/* album colors: override daisyUI's color variables. Light mode uses darker shades so they stay readable on the pale background */
 html[data-accent='end-credits'][data-theme='light'] {
-  --p: 74.31% 0.0397 56.74;
-  --pc: 14.48% 0.0000 0.00;
+  --p: 51.18% 0.0267 56.56;
+  --pc: 100.00% 0.0000 0.00;
   --s: 51.18% 0.0267 56.56;
   --sc: 100.00% 0.0000 0.00;
   --a: 51.18% 0.0267 56.56;
@@ -40,8 +40,8 @@ html[data-accent='end-credits'][data-theme='dark'] {
   --ac: 14.48% 0.0000 0.00;
 }
 html[data-accent='ityttmom'][data-theme='light'] {
-  --p: 94.58% 0.0795 169.05;
-  --pc: 14.48% 0.0000 0.00;
+  --p: 50.78% 0.0391 170.10;
+  --pc: 100.00% 0.0000 0.00;
   --s: 50.78% 0.0391 170.10;
   --sc: 100.00% 0.0000 0.00;
   --a: 50.78% 0.0391 170.10;
@@ -56,8 +56,8 @@ html[data-accent='ityttmom'][data-theme='dark'] {
   --ac: 14.48% 0.0000 0.00;
 }
 html[data-accent='vertigo'][data-theme='light'] {
-  --p: 78.88% 0.0913 250.01;
-  --pc: 14.48% 0.0000 0.00;
+  --p: 51.02% 0.0556 248.97;
+  --pc: 100.00% 0.0000 0.00;
   --s: 51.02% 0.0556 248.97;
   --sc: 100.00% 0.0000 0.00;
   --a: 51.02% 0.0556 248.97;
@@ -72,8 +72,8 @@ html[data-accent='vertigo'][data-theme='dark'] {
   --ac: 14.48% 0.0000 0.00;
 }
 html[data-accent='no-future'][data-theme='light'] {
-  --p: 61.91% 0.2286 32.98;
-  --pc: 14.48% 0.0000 0.00;
+  --p: 53.25% 0.1956 33.17;
+  --pc: 100.00% 0.0000 0.00;
   --s: 53.25% 0.1956 33.17;
   --sc: 100.00% 0.0000 0.00;
   --a: 53.25% 0.1956 33.17;
@@ -88,8 +88,8 @@ html[data-accent='no-future'][data-theme='dark'] {
   --ac: 14.48% 0.0000 0.00;
 }
 html[data-accent='icymi'][data-theme='light'] {
-  --p: 85.97% 0.1809 103.69;
-  --pc: 14.48% 0.0000 0.00;
+  --p: 50.86% 0.1072 104.26;
+  --pc: 100.00% 0.0000 0.00;
   --s: 50.86% 0.1072 104.26;
   --sc: 100.00% 0.0000 0.00;
   --a: 50.86% 0.1072 104.26;
@@ -104,8 +104,8 @@ html[data-accent='icymi'][data-theme='dark'] {
   --ac: 14.48% 0.0000 0.00;
 }
 html[data-accent='dark'][data-theme='light'] {
-  --p: 69.08% 0.2073 42.23;
-  --pc: 14.48% 0.0000 0.00;
+  --p: 52.40% 0.1544 43.27;
+  --pc: 100.00% 0.0000 0.00;
   --s: 52.40% 0.1544 43.27;
   --sc: 100.00% 0.0000 0.00;
   --a: 52.40% 0.1544 43.27;

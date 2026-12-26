@@ -46,9 +46,16 @@ export default function StatsModal() {
     }, 3000);
   };
 
+  const finished = !!guesses && finishedHeardle(guesses);
+
+  const openLeaderboard = () => {
+    const modal = document.getElementById('leaderboard_modal') as HTMLDialogElement;
+    if (!modal.open) modal.showModal();
+  };
+
   return (
-    <dialog id="stats_modal" className="modal modal-bottom sm:modal-middle">
-      <ModalBox className="min-w-min max-h-80 sm:max-h-max">
+    <dialog id="stats_modal" className="modal modal-middle">
+      <ModalBox className="min-w-min max-h-[80dvh]">
         <h3 className="font-bold text-lg">Statistics</h3>
         <StatsGrid stats={stats} userId={session?.user.id} loading={loadingStats} />
 
@@ -58,29 +65,46 @@ export default function StatsModal() {
           </div>
         )}
 
-        <div className="flex justify-end gap-2 list-none">
-          <ModalButton title="Leaderboard" modalId="leaderboard_modal" className="btn btn-outline btn-secondary">
-            <FontAwesomeIcon icon={faRankingStar} className="h-6 w-6" />
-          </ModalButton>
+        {guessType === 'local' && finished ? (
+          <div className="flex flex-col gap-2 list-none">
+            {/* plain buttons: growing on hover would pull joined buttons apart */}
+            <div className="join w-full">
+              <button type="button" className="btn btn-outline btn-secondary join-item flex-1 flex-nowrap whitespace-nowrap px-2" onClick={openLeaderboard}>
+                Leaderboard
+                <FontAwesomeIcon icon={faRankingStar} className="h-6 w-6" />
+              </button>
+              <button type="button" className={`btn join-item flex-1 flex-nowrap whitespace-nowrap px-2 ${showSuccess ? 'btn-success' : 'btn-primary'}`} onClick={copyToClipboard}>
+                {showSuccess ? 'Copied' : 'Share'}
+                <FontAwesomeIcon icon={faCopy} className="h-6 w-6" />
+              </button>
+            </div>
+            <SignInButton />
+          </div>
+        ) : (
+          <div className="flex justify-end gap-2 list-none">
+            <ModalButton title="Leaderboard" modalId="leaderboard_modal" className="btn btn-outline btn-secondary">
+              <FontAwesomeIcon icon={faRankingStar} className="h-6 w-6" />
+            </ModalButton>
 
-          {guessType === 'local' && <SignInButton />}
-          {guesses && finishedHeardle(guesses) && (
-            <motion.button
-              className={`btn ${showSuccess ? 'btn-success' : 'btn-primary'}`}
-              onClick={(e) => copyToClipboard(e)}
-              whileHover={{
-                scale: 1.1,
-                transition: {
-                  duration: 0.2
-                }
-              }}
-              whileTap={{ scale: 0.9 }}
-            >
-              {showSuccess ? 'Copied' : 'Share'}
-              <FontAwesomeIcon icon={faCopy} className="h-6 w-6" />
-            </motion.button>
-          )}
-        </div>
+            {guessType === 'local' && <SignInButton />}
+            {finished && (
+              <motion.button
+                className={`btn ${showSuccess ? 'btn-success' : 'btn-primary'}`}
+                onClick={(e) => copyToClipboard(e)}
+                whileHover={{
+                  scale: 1.1,
+                  transition: {
+                    duration: 0.2
+                  }
+                }}
+                whileTap={{ scale: 0.9 }}
+              >
+                {showSuccess ? 'Copied' : 'Share'}
+                <FontAwesomeIcon icon={faCopy} className="h-6 w-6" />
+              </motion.button>
+            )}
+          </div>
+        )}
       </ModalBox>
 
       <form method="dialog" className="modal-backdrop">

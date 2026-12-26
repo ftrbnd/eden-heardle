@@ -61,7 +61,7 @@ const LoadingTableRow = () => {
 
 const StatTable = ({ type, stat, isPending, isOpen }: { type: IndividualLeaderboardStat['type']; stat?: IndividualLeaderboardStat[]; isPending: boolean; isOpen: boolean }) => {
   const getEmptyTableNotice = () => {
-    if (!stat) return 'Statistics unavailable.';
+    if (!stat) return 'Statistics unavailable';
 
     switch (type) {
       case 'Today':
@@ -71,9 +71,9 @@ const StatTable = ({ type, stat, isPending, isOpen }: { type: IndividualLeaderbo
       case 'Accuracy':
         return 'No one has completed a game yet';
       case 'CurStrk':
-        return 'There are no active streaks.';
+        return 'There are no active streaks';
       case 'MaxStrk':
-        return 'No max streaks available yet.';
+        return 'No max streaks available yet';
     }
   };
 
@@ -197,8 +197,8 @@ export default function LeaderboardModal() {
   }, []);
 
   return (
-    <dialog ref={dialogRef} id="leaderboard_modal" className="modal modal-bottom sm:modal-middle">
-      <ModalBox className="h-2/5 sm:h-3/5">
+    <dialog ref={dialogRef} id="leaderboard_modal" className="modal modal-middle">
+      <ModalBox className="h-[70dvh] sm:h-3/5">
         <h3 className="font-bold text-lg">Leaderboard</h3>
         <Tabs isOpen={isOpen} />
         {!session && (

@@ -1,8 +1,9 @@
 import { ModalButton } from '@/components/buttons/RedirectButton';
-import { statusSquares, onCustomHeardlePage } from '@/utils/helpers';
+import { cn, statusSquares, onCustomHeardlePage } from '@/utils/helpers';
+import { DailyAnswer } from '@/utils/types';
 import { faArrowRotateRight, faCopy } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { CustomHeardle, DailySong, GuessedSong, UnlimitedHeardle, User } from '@prisma/client';
+import { CustomHeardle, GuessedSong, UnlimitedHeardle, User } from '@prisma/client';
 import { motion } from 'framer-motion';
 import { useTheme } from 'next-themes';
 import Image from 'next/image';
@@ -10,7 +11,8 @@ import { usePathname, useRouter } from 'next/navigation';
 import { CSSProperties, useState, useEffect, MouseEvent } from 'react';
 
 interface ResultCardProps {
-  song?: DailySong | CustomHeardle | UnlimitedHeardle;
+  className?: string;
+  song?: DailyAnswer | CustomHeardle | UnlimitedHeardle;
   guessedSong: boolean;
   customHeardleCreator?: User;
   otherHeardleGuesses?: GuessedSong[];
@@ -104,7 +106,7 @@ function Countdown() {
   );
 }
 
-export default function ResultCard({ song, guessedSong, customHeardleCreator, otherHeardleGuesses, getNewUnlimitedSong }: ResultCardProps) {
+export default function ResultCard({ className, song, guessedSong, customHeardleCreator, otherHeardleGuesses, getNewUnlimitedSong }: ResultCardProps) {
   const [copied, setCopied] = useState(false);
   const pathname = usePathname();
 
@@ -121,12 +123,12 @@ export default function ResultCard({ song, guessedSong, customHeardleCreator, ot
   };
 
   return (
-    <motion.div className="self-end card bg-base-100 shadow-xl image-full overflow-hidden mb-4 mt-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 3 }}>
+    <motion.div className={cn('self-end w-full card bg-base-100 shadow-xl image-full overflow-hidden mb-4 mt-4', className)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 3 }}>
       <figure className="relative">
         {song?.cover && <Image src={song.cover} alt={song.name} fill sizes="(min-width: 768px) 448px, 100vw" style={{ objectFit: 'cover' }} priority />}
       </figure>
       <div className="card-body items-center">
-        <h2 className="normal-case font-bold text-center text-lg sm:text-xl md:text-2xl">{guessedSong ? `Great job on ${pathname === '/play' ? "today's" : 'this'} puzzle` : `The song was ${song?.name}`}</h2>
+        <h2 className="normal-case font-bold text-center text-lg sm:text-xl md:text-2xl">{guessedSong ? `Great job on ${pathname === '/play' ? "today's" : 'this'} puzzle` : song ? `The song was ${song.name}` : 'Better luck next time'}</h2>
         {(onCustomHeardlePage(pathname) || pathname === '/play/unlimited') && otherHeardleGuesses ? (
           <>
             <kbd className="kbd">{statusSquares(otherHeardleGuesses.map((g) => g.correctStatus))}</kbd>
@@ -150,7 +152,7 @@ export default function ResultCard({ song, guessedSong, customHeardleCreator, ot
           </>
         ) : (
           <div className="flex flex-col items-center gap-2 list-none">
-            <p className="text-md">{guessedSong ? 'Check back tomorrow for a new song.' : 'Try again tomorrow'}</p>
+            <p className="text-md">{guessedSong ? 'Check back tomorrow for a new song' : 'Try again tomorrow'}</p>
             <Countdown />
             <ModalButton title="View Statistics" modalId="stats_modal" className="btn glass btn-ghost" />
           </div>

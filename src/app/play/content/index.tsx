@@ -15,6 +15,7 @@ import ResultCard from './ResultCard';
 import AnnouncementBanner from './AnnouncementBanner';
 import { useQuery } from '@tanstack/react-query';
 import { getAnnouncement } from '@/services/announcements';
+import { getDailyAnswer } from '@/services/songs';
 import Banner from '@/components/ads/Banner';
 import useAds from '@/hooks/useAds';
 
@@ -30,6 +31,13 @@ export default function PlayContent({ children }: { children: ReactNode }) {
   const { dailySong, dailySongPending } = useDailySong();
   const { preference } = useAds();
 
+  // the server only hands out the answer once the game is over
+  const { data: dailyAnswer } = useQuery({
+    queryKey: ['answer', dailySong?.heardleDay],
+    queryFn: getDailyAnswer,
+    enabled: !loadingGuesses && !!dailySong && finishedHeardle(guesses)
+  });
+
   // guesses that were there when loading finished fade in; ones made afterwards slide up
   const [loadedCount, setLoadedCount] = useState<number | null>(null);
   if (!loadingGuesses && (loadedCount === null || guesses.length < loadedCount)) setLoadedCount(guesses.length);
@@ -40,9 +48,9 @@ export default function PlayContent({ children }: { children: ReactNode }) {
     <div className="flex flex-col items-center h-full justify-between">
       {announcement?.showBanner && showBanner && <AnnouncementBanner setShowBanner={setShowBanner} />}
       <Navbar>{children}</Navbar>
-      <div className="flex-1 flex w-full justify-center items-center md:grid md:grid-cols-[1fr_minmax(0,28rem)_1fr] md:gap-16 md:place-items-center">
+      <div className="flex-1 flex w-full justify-center items-center md:grid md:grid-cols-[1fr_minmax(0,calc(60%+0.8rem))_1fr] xl:grid-cols-[1fr_minmax(0,calc(40%+1.2rem))_1fr] md:gap-16 md:place-items-center">
         <Banner desktopOnly data-ad-slot="7787337789" data-ad-format="autorelaxed" />
-        <div className="grid grid-rows-2-auto place-items-center gap-1 px-4 h-full w-full md:max-w-md pt-4 md:col-start-2">
+        <div className="grid grid-rows-2-auto place-items-center gap-1 px-4 h-full w-full pt-4 md:col-start-2">
           <AnimatePresence>
             <div className={`grid ${guesses?.length === 0 ? 'grid-rows-1' : preference ? 'auto-rows-auto' : 'grid-rows-6'} w-full gap-2 place-self-center`}>
               {loadingGuesses || !guesses ? (
@@ -60,7 +68,7 @@ export default function PlayContent({ children }: { children: ReactNode }) {
           </AnimatePresence>
 
           {finishedHeardle(guesses) ? (
-            <ResultCard song={dailySong} guessedSong={correctlyGuessedHeardle(guesses)} />
+            <ResultCard song={dailyAnswer} guessedSong={correctlyGuessedHeardle(guesses)} />
           ) : (
             <div></div>
           )}

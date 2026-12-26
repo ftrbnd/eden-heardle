@@ -10,7 +10,7 @@ export default function NotFound() {
             <Image src={'/icon.png'} alt="EDEN logo" height={50} width={50} />
             <h1 className="text-4xl md:text-5xl font-bold text-error">EDEN Heardle</h1>
           </div>
-          <p className="py-6">This page does not exist.</p>
+          <p className="py-6">This page does not exist</p>
           <div className="flex justify-center gap-2">
             <button className="btn btn-primary">
               <Link href={'/'}>Home</Link>

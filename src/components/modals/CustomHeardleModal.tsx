@@ -63,8 +63,8 @@ function RangePicker({ id, duration, startTime, onChange }: RangeProps) {
   return (
     <div className="w-full">
       {/* sits over the clip, staying inside the track at both ends */}
-      <p className="relative w-max text-sm font-semibold whitespace-nowrap" style={{ left: `${progress * 100}%`, transform: `translateX(-${progress * 100}%)` }}>
-        {formatTime(startTime)} - {formatTime(startTime + 6)}
+      <p className="relative flex w-max items-center gap-1 pb-1 text-sm whitespace-nowrap" style={{ left: `${progress * 100}%`, transform: `translateX(-${progress * 100}%)` }}>
+        <kbd className="kbd kbd-sm">{formatTime(startTime)}</kbd>-<kbd className="kbd kbd-sm">{formatTime(startTime + 6)}</kbd>
       </p>
       <input
         type="range"
@@ -80,9 +80,9 @@ function RangePicker({ id, duration, startTime, onChange }: RangeProps) {
         onChange={(e) => onChange?.(parseInt(e.target.value))}
         disabled={!duration || !onChange}
       />
-      <div className="flex justify-between text-xs opacity-70">
-        <span>{formatTime(0)}</span>
-        <span>{formatTime(duration)}</span>
+      <div className="flex justify-between pt-1">
+        <kbd className="kbd kbd-xs">{formatTime(0)}</kbd>
+        <kbd className="kbd kbd-xs">{formatTime(duration)}</kbd>
       </div>
     </div>
   );
@@ -192,8 +192,8 @@ export default function CustomHeardleModal() {
   };
 
   return (
-    <dialog id="custom_heardle_modal" className="modal modal-bottom sm:modal-middle">
-      <ModalBox className="h-2/5 sm:h-min">
+    <dialog id="custom_heardle_modal" className="modal modal-middle">
+      <ModalBox className="h-min max-h-[80dvh]">
         <h3 className="font-bold text-lg">
           {'Custom Heardle '}
           {/* <span className="badge badge-md badge-warning">{'Temporarily disabled'}</span> */}
@@ -221,7 +221,7 @@ export default function CustomHeardleModal() {
               )}
               {rangeChanged && confirming && (
                 <div className="flex flex-col items-center gap-2">
-                  <p className="text-xs text-center">This replaces your Heardle, so its old link will stop working.</p>
+                  <p className="text-xs text-center">This replaces your Heardle, so its old link will stop working</p>
                   <div className="join">
                     <button onClick={() => changeRange(null)} className="btn btn-sm btn-outline join-item">
                       Cancel

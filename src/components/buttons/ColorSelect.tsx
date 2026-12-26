@@ -22,7 +22,7 @@ export default function ColorSelect() {
   return (
     <div className="dropdown dropdown-end">
       {/* looks like an empty daisyUI select, so only its arrow shows; a real <select> would open the browser's own list */}
-      <div tabIndex={0} role="button" aria-label="Theme color" className="select join-item w-9 px-0 border-0 bg-base-200 hover:bg-base-300 focus:outline-none focus-visible:bg-base-300"></div>
+      <div tabIndex={0} role="button" aria-label="Theme color" className="select join-item w-7 px-0 border-0 bg-base-200 hover:bg-base-300 focus:outline-none focus-visible:bg-base-300"></div>
       <ul tabIndex={0} className="menu dropdown-content mt-3 z-[1] p-2 shadow bg-base-200 rounded-box w-64">
         {ALBUM_COLORS.map(({ id, name, color }) => (
           <li key={id}>

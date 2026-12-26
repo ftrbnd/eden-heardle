@@ -44,10 +44,10 @@ export default function RulesExample() {
     <div>
       <p className="font-bold text-lg pb-2">Example</p>
       {/* the album art sits behind the answer, like the album headings in the song list */}
-      <div className="relative flex h-[54px] w-full items-center justify-between gap-2 overflow-hidden rounded-box bg-black pl-4 pr-3 text-white">
+      <div className="relative flex h-[54px] w-full items-center justify-end overflow-hidden rounded-box bg-black pr-3 text-white">
         {/* only the song fades, so the button stays put */}
         <AnimatePresence mode="wait" initial={false}>
-          <motion.div key={key} className="flex min-w-0 flex-1 self-stretch items-center" {...fade}>
+          <motion.div key={key} className="absolute inset-0 flex items-center pl-4 pr-14" {...fade}>
             <Image src={ALBUM_ART[answer.album ?? ''] ?? answer.cover} alt="" fill loading="eager" sizes="(min-width: 640px) 448px, 100vw" unoptimized={(answer.album ?? '') in ALBUM_ART} className="object-cover opacity-40" />
             <h3 className="normal-case relative z-10 truncate [text-shadow:0_1px_3px_rgb(0_0_0/80%)]">
               <span className="font-bold">

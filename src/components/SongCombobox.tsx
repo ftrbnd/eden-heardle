@@ -14,6 +14,12 @@ const nonAlphanumeric = new RegExp('[^\\p{L}\\p{N}]', 'gu');
 const normalize = (text: string) => text.toLowerCase().replace(nonAlphanumeric, '');
 
 const SINGLES = 'Singles';
+const SORT_KEY = 'eden_heardle_song_sort';
+const SORT_OPTIONS = [
+  { id: 'album', label: 'Albums' },
+  { id: 'az', label: 'A-Z' }
+] as const;
+type Sort = (typeof SORT_OPTIONS)[number]['id'];
 
 // the main albums come first, in the same order as the color menu, then other releases, then singles
 function groupByAlbum(songs: Song[]) {
@@ -59,6 +65,18 @@ export default function SongCombobox({ onSelect, disabled, isOptionDisabled = ()
   // on phones, the first tap only opens the list; a second tap brings up the keyboard
   const [keyboard, setKeyboard] = useState(false);
   const tappedWhileOpen = useRef(false);
+  const [sort, setSort] = useState<Sort>('album');
+
+  // read on every opening, since the game and the custom heardle modal each have a list
+  useEffect(() => {
+    if (open) setSort(window.localStorage.getItem(SORT_KEY) === 'az' ? 'az' : 'album');
+  }, [open]);
+
+  const changeSort = (next: Sort) => {
+    window.localStorage.setItem(SORT_KEY, next);
+    setSort(next);
+    setActiveIndex(0);
+  };
 
   // keep the highlighted song in view while using the arrow keys
   useEffect(() => {
@@ -69,7 +87,9 @@ export default function SongCombobox({ onSelect, disabled, isOptionDisabled = ()
   const isMatch = (song: Song) => (search ? normalize(song.name).includes(search) : song.name.toLowerCase().includes(query.trim().toLowerCase()));
   // grouped from the full list, so filtering doesn't turn an album into a single
   const groups = useMemo(() => groupByAlbum(songs ?? []), [songs]);
-  const matchingGroups = groups.map(([album, albumSongs]) => [album, albumSongs.filter(isMatch)] as const).filter(([, albumSongs]) => albumSongs.length > 0);
+  // A-Z is one group without a heading, in the order the API already sorts songs
+  const shownGroups: [string | null, Song[]][] = sort === 'az' ? [[null, songs ?? []]] : groups;
+  const matchingGroups = shownGroups.map(([album, albumSongs]) => [album, albumSongs.filter(isMatch)] as const).filter(([, albumSongs]) => albumSongs.length > 0);
   // the same songs in display order, for the arrow keys
   const matches = matchingGroups.flatMap(([, albumSongs]) => albumSongs);
 
@@ -152,31 +172,43 @@ export default function SongCombobox({ onSelect, disabled, isOptionDisabled = ()
           // stops the input from losing focus, which would close the list before the click lands
           onMouseDown={(e) => e.preventDefault()}
         >
+          {/* stays in view while the songs scroll */}
+          <li role="presentation" className="menu-title sticky -top-2 z-30 -mt-2 bg-base-200 px-0 pt-2">
+            <div className="join w-full p-0">
+              {SORT_OPTIONS.map(({ id, label }) => (
+                <button key={id} type="button" tabIndex={-1} aria-pressed={sort === id} className={cn('btn btn-xs join-item flex-1', sort === id && 'btn-primary')} onClick={() => changeSort(id)}>
+                  {label}
+                </button>
+              ))}
+            </div>
+          </li>
           {matchingGroups.map(([album, albumSongs]) => (
-            <Fragment key={album}>
-              <li role="presentation" className={cn('menu-title relative flex h-9 shrink-0 justify-center overflow-hidden rounded-lg bg-black uppercase text-white')}>
-                {/* singles have no shared cover, so theirs sit side by side */}
-                {album === SINGLES && (
-                  <span className="absolute inset-0 flex opacity-40">
-                    {albumSongs.map((song) => (
-                      <span key={song.id} className="relative flex-1">
-                        <Image src={song.cover} alt="" fill loading="eager" sizes="128px" className="object-cover" />
-                      </span>
-                    ))}
-                  </span>
-                )}
-                {/* other releases use a song's cover. unoptimized: Apple serves it at this size already */}
-                {/* dimmed so the name stays readable on light covers; a gradient overlay turns solid under Dark Reader */}
-                {/* loaded eagerly, since phones can leave lazy images in a scrolling list blank until it's touched */}
-                {album !== SINGLES && (
-                  <Image src={ALBUM_ART[album] ?? albumSongs[0].cover} alt="" fill loading="eager" sizes="(min-width: 768px) 60vw, 100vw" unoptimized={album in ALBUM_ART} className="object-cover opacity-40" />
-                )}
-                <span className="relative z-10 font-bold [text-shadow:0_1px_3px_rgb(0_0_0/80%)]">{album}</span>
-              </li>
+            <Fragment key={album ?? 'all'}>
+              {album !== null && (
+                <li role="presentation" className={cn('menu-title relative flex h-9 shrink-0 justify-center overflow-hidden rounded-lg bg-black uppercase text-white')}>
+                  {/* singles have no shared cover, so theirs sit side by side */}
+                  {album === SINGLES && (
+                    <span className="absolute inset-0 flex opacity-40">
+                      {albumSongs.map((song) => (
+                        <span key={song.id} className="relative flex-1">
+                          <Image src={song.cover} alt="" fill loading="eager" sizes="128px" className="object-cover" />
+                        </span>
+                      ))}
+                    </span>
+                  )}
+                  {/* other releases use a song's cover. unoptimized: Apple serves it at this size already */}
+                  {/* dimmed so the name stays readable on light covers; a gradient overlay turns solid under Dark Reader */}
+                  {/* loaded eagerly, since phones can leave lazy images in a scrolling list blank until it's touched */}
+                  {album !== SINGLES && (
+                    <Image src={ALBUM_ART[album] ?? albumSongs[0].cover} alt="" fill loading="eager" sizes="(min-width: 768px) 60vw, 100vw" unoptimized={album in ALBUM_ART} className="object-cover opacity-40" />
+                  )}
+                  <span className="relative z-10 font-bold [text-shadow:0_1px_3px_rgb(0_0_0/80%)]">{album}</span>
+                </li>
+              )}
               {albumSongs.map((song) => {
                 const index = matches.indexOf(song);
                 return (
-                  <li key={song.id} id={`${listId}_${song.id}`} role="option" aria-selected={index === activeIndex} aria-disabled={isOptionDisabled(song)} className={cn(isOptionDisabled(song) && 'disabled')}>
+                  <li key={song.id} id={`${listId}_${song.id}`} role="option" aria-selected={index === activeIndex} aria-disabled={isOptionDisabled(song)} className={cn('scroll-mt-10', isOptionDisabled(song) && 'disabled')}>
                     {/* normal-case keeps song titles as written */}
                     <button type="button" tabIndex={-1} className={cn('normal-case', index === activeIndex && !isOptionDisabled(song) && 'active')} onClick={() => selectSong(song)}>
                       {album === SINGLES && <Image src={song.cover} alt="" width={20} height={20} loading="eager" className="rounded" />}

@@ -44,7 +44,7 @@ export default function CustomHeardlePageContent({ params, children }: PageProps
       <Navbar>{children}</Navbar>
       <div className="grid grid-rows-2-auto place-items-center gap-1 px-4 w-full h-full pt-4">
         <AnimatePresence>
-          <div className={`grid ${customGuesses?.length === 0 ? 'grid-rows-1' : 'grid-rows-6'} w-4/5 md:w-3/5 xl:w-2/5 gap-2 place-self-center`}>
+          <div className={`grid ${customGuesses?.length === 0 ? 'grid-rows-1' : 'grid-rows-6'} w-full md:w-3/5 xl:w-2/5 gap-2 place-self-center`}>
             {customGuesses.map((song, index) => (
               <GuessCard key={index} name={song.name} album={song.album || ''} cover={song.cover} correctStatus={song.correctStatus} showAnimation={true} />
             ))}
@@ -53,7 +53,7 @@ export default function CustomHeardlePageContent({ params, children }: PageProps
         </AnimatePresence>
 
         {finishedHeardle(customGuesses) ? (
-          <ResultCard song={customHeardleSong} guessedSong={correctlyGuessedHeardle(customGuesses)} customHeardleCreator={customHeardleCreator} otherHeardleGuesses={customGuesses} />
+          <ResultCard className="md:w-3/5 xl:w-2/5" song={customHeardleSong} guessedSong={correctlyGuessedHeardle(customGuesses)} customHeardleCreator={customHeardleCreator} otherHeardleGuesses={customGuesses} />
         ) : (
           <div></div>
         )}

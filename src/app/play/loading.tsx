@@ -6,8 +6,8 @@ export default function LoadingPlayPage() {
     <div className="flex flex-col items-center h-full justify-between">
       <LoadingNavbar />
 
-      <div className="flex-1 flex w-full justify-center items-center md:grid md:grid-cols-[1fr_minmax(0,28rem)_1fr] md:gap-16 md:place-items-center">
-        <div className="grid grid-rows-2-auto place-items-center gap-1 px-4 h-full w-full md:max-w-md pt-4 md:col-start-2">
+      <div className="flex-1 flex w-full justify-center items-center md:grid md:grid-cols-[1fr_minmax(0,calc(60%+0.8rem))_1fr] xl:grid-cols-[1fr_minmax(0,calc(40%+1.2rem))_1fr] md:gap-16 md:place-items-center">
+        <div className="grid grid-rows-2-auto place-items-center gap-1 px-4 h-full w-full pt-4 md:col-start-2">
           {/* 6 shimmering guess card placeholders */}
           <div className="grid grid-rows-6 w-full gap-2" role="status" aria-label="Loading">
             <GuessCardSkeletons />

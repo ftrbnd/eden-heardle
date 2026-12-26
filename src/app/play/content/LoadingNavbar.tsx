@@ -20,7 +20,7 @@ export default function LoadingNavbar() {
             </svg>
           </label>
         </div>
-        <Link href={'/'} className="btn btn-ghost text-xl px-2 lg:px-4">
+        <Link href={'/'} className="btn btn-ghost text-xl text-primary px-2 lg:px-4">
           EDEN Heardle
         </Link>
       </div>

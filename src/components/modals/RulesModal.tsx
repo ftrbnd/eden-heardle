@@ -4,15 +4,15 @@ import Link from 'next/link';
 
 export default function RulesModal() {
   return (
-    <dialog id="rules_modal" className="modal modal-bottom sm:modal-middle">
-      <ModalBox className="min-w-min max-h-80 sm:max-h-max">
+    <dialog id="rules_modal" className="modal modal-middle">
+      <ModalBox className="min-w-min max-h-[80dvh]">
         <h3 className="font-bold text-2xl">How To Play</h3>
         <div className="py-4">
-          <p className="font-bold text-lg">Guess the song in 6 tries.</p>
+          <p className="font-bold text-lg">Guess the song in 6 tries</p>
           <ul className="list-disc px-6 py-4">
-            <li>A random song is selected every day and will have a random starting point.</li>
-            <li>Every incorrect guess extends the {"song's"} playback duration by one second.</li>
-            <li>The {"tiles'"} icon will change if your guess belongs to the same album.</li>
+            <li>A random song is selected every day and will have a random starting point</li>
+            <li>Every incorrect guess extends the {"song's"} playback duration by one second</li>
+            <li>The {"tiles'"} icon will change if your guess belongs to the same album</li>
           </ul>
           <RulesExample />
           <p className="text-md pt-2">

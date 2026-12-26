@@ -54,7 +54,7 @@ export default async function Home() {
   const dayNumber = await getHeardleDayNumber();
 
   const getConditionalDescription = (): string => {
-    if (!guesses || !guesses.length) return 'Get 6 chances to guess an EDEN song.';
+    if (!guesses || !guesses.length) return 'Get 6 chances to guess an EDEN song';
 
     if (guesses.at(-1)?.correctStatus == 'CORRECT') {
       return "Great job on today's puzzle. Check out your progress.";
@@ -65,7 +65,7 @@ export default async function Home() {
     if (guesses.length < 6 && guesses.length > 0) {
       return `You're on attempt ${guesses.length + 1} out of 6. Keep it up`;
     } else {
-      return 'Get 6 chances to guess an EDEN song.';
+      return 'Get 6 chances to guess an EDEN song';
     }
   };
 
@@ -77,7 +77,7 @@ export default async function Home() {
           <div className="max-w-md">
             <div className="flex flex-col gap-2 justify-center items-center h-3/5">
               <EdenLogo height={50} width={50} />
-              <h1 className="text-4xl md:text-5xl font-bold whitespace-nowrap">EDEN Heardle</h1>
+              <h1 className="text-4xl md:text-5xl font-bold whitespace-nowrap text-primary">EDEN Heardle</h1>
             </div>
             {user && (
               <h2 className="text-2xl md:text-3xl font-semibold">

@@ -10,8 +10,8 @@ export default async function SettingsModal() {
   const year = new Date().getUTCFullYear();
 
   return (
-    <dialog id="settings_modal" className="modal modal-bottom sm:modal-middle">
-      <ModalBox className="min-w-min max-h-80 sm:max-h-max">
+    <dialog id="settings_modal" className="modal modal-middle">
+      <ModalBox className="min-w-min max-h-[80dvh]">
         <h3 className="font-bold text-lg">Settings</h3>
         <div className="flex flex-col py-4 gap-1">
           <div className="flex justify-between">

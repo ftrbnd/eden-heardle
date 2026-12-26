@@ -30,8 +30,8 @@ export default function ProfileModal({ user, showProfile, setShowProfile }: { us
   };
 
   return (
-    <dialog ref={modalRef} id={`profile_${user.id}_modal`} className="modal modal-bottom sm:modal-middle">
-      <ModalBox className="min-w-min max-h-80 sm:max-h-max">
+    <dialog ref={modalRef} id={`profile_${user.id}_modal`} className="modal modal-middle">
+      <ModalBox className="min-w-min max-h-[80dvh]">
         <div className="grid grid-cols-2">
           <div className="flex justify-start items-center gap-2">
             <div className="tooltip" data-tip={user.name}>
@@ -49,7 +49,8 @@ export default function ProfileModal({ user, showProfile, setShowProfile }: { us
             </div>
           </div>
         </div>
-        {!isPending && userStats && <StatsGrid stats={userStats} userId={user.id} />}
+        {/* empty cards hold their place while loading, so the modal doesn't jump */}
+        {(isPending || userStats) && <StatsGrid stats={userStats} userId={user.id} loading={isPending} />}
       </ModalBox>
 
       <form method="dialog" className="modal-backdrop">

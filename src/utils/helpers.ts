@@ -32,10 +32,13 @@ const statusSquares = (guessStatuses: string[]): string => {
 
 const correctlyGuessedHeardle = (guesses: GuessedSong[] | LocalGuessedSong[]) => guesses.some((guess) => guess.correctStatus === 'CORRECT');
 
-const finishedHeardle = (guesses: GuessedSong[] | LocalGuessedSong[]) => guesses.length === 6 || correctlyGuessedHeardle(guesses);
+// a guess that's still being checked doesn't end the game yet
+const finishedHeardle = (guesses: GuessedSong[] | LocalGuessedSong[]) => (guesses.length === 6 && !guesses.some((guess) => guess.correctStatus === 'PENDING')) || correctlyGuessedHeardle(guesses);
 
 const onCustomHeardlePage = (pathname: string): boolean => {
   return pathname.startsWith('/play/') && !pathname.endsWith('unlimited');
 };
 
 export { statusSquares, finishedHeardle, correctlyGuessedHeardle, onCustomHeardlePage };
+
+export const UPDATING_MESSAGE = 'Loading the next Heardle...';
