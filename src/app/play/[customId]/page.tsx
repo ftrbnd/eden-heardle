@@ -6,10 +6,11 @@ import { Metadata } from 'next';
 import prisma from '@/utils/db';
 
 interface CustomPageProps {
-  params: { customId: string };
+  params: Promise<{ customId: string }>;
 }
 
-export async function generateMetadata({ params }: CustomPageProps): Promise<Metadata> {
+export async function generateMetadata(props: CustomPageProps): Promise<Metadata> {
+  const params = await props.params;
   const customHeardle = await prisma.customHeardle.findUnique({
     where: {
       id: params.customId
@@ -30,7 +31,8 @@ export async function generateMetadata({ params }: CustomPageProps): Promise<Met
   };
 }
 
-export default function CustomHeardlePage({ params }: CustomPageProps) {
+export default async function CustomHeardlePage(props: CustomPageProps) {
+  const params = await props.params;
   return (
     // https://nextjs.org/docs/app/building-your-application/rendering/composition-patterns#supported-pattern-passing-server-components-to-client-components-as-props
     <CustomHeardlePageContent params={params}>

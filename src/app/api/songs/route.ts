@@ -1,6 +1,9 @@
 import prisma from '@/utils/db';
 import { NextResponse } from 'next/server';
 
+// Next 14 built this once per deploy by default; keep it that way
+export const dynamic = 'force-static';
+
 export async function GET() {
   try {
     const songs = await prisma.song.findMany();
