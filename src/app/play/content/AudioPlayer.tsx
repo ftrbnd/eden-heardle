@@ -19,6 +19,15 @@ export default function AudioPlayer({ song, songPending, guesses }: AudioProps) 
   const [error, setError] = useState('');
   const audioRef = useRef<HTMLAudioElement>(null);
 
+  const pauseSong = () => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+
+      setIcon(faPlay);
+    }
+  };
+
   useEffect(() => {
     const handleTimeUpdate = () => {
       let currentSecond = 0;
@@ -49,15 +58,6 @@ export default function AudioPlayer({ song, songPending, guesses }: AudioProps) 
   });
 
   const loadingNextSong = !!song && 'updating' in song && song.updating;
-
-  const pauseSong = () => {
-    if (audioRef.current) {
-      audioRef.current.pause();
-      audioRef.current.currentTime = 0;
-
-      setIcon(faPlay);
-    }
-  };
 
   const playSong = async () => {
     if (audioRef.current) {

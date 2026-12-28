@@ -13,6 +13,8 @@ export default function ColorSelect() {
   }, []);
 
   const selectAlbum = (id: string) => {
+    // setting it on <html> is the point: the theme's CSS reads it from there
+    // eslint-disable-next-line react-hooks/immutability
     document.documentElement.dataset.accent = id;
     window.localStorage.setItem(ALBUM_STORAGE_KEY, id);
     setAlbum(id);

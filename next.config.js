@@ -8,7 +8,13 @@ jiti('./src/utils/env');
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
-    domains: ['cdn.discordapp.com', 'i1.sndcdn.com']
+    remotePatterns: [
+      { protocol: 'https', hostname: 'cdn.discordapp.com' },
+      { protocol: 'https', hostname: 'i1.sndcdn.com' }
+    ]
+  },
+  experimental: {
+    agentUpgrade: 'latest'
   }
 };
 
