@@ -95,4 +95,10 @@ export interface LeaderboardStats {
 
 export type IndividualLeaderboardStat = TodayStat | WinPctStat | AccuracyStat | CurStrkStat | MaxStrkStat;
 
+export interface LeaderboardPage {
+  entries: IndividualLeaderboardStat[];
+  // null once there's nothing left to load
+  nextOffset: number | null;
+}
+
 export type HeardleType = 'DAILY' | 'CUSTOM' | 'UNLIMITED';

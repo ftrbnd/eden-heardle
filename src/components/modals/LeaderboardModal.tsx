@@ -2,7 +2,7 @@
 
 import ModalBox from './ModalBox';
 import { getFirstCompletedDaily, getLeaderboard } from '@/services/leaderboard';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSession } from 'next-auth/react';
 import UserAvatar from '@/components/UserAvatar';
 import { useEffect, useRef, useState } from 'react';
@@ -59,7 +59,17 @@ const LoadingTableRow = () => {
   );
 };
 
-const StatTable = ({ type, stat, isPending, isOpen }: { type: IndividualLeaderboardStat['type']; stat?: IndividualLeaderboardStat[]; isPending: boolean; isOpen: boolean }) => {
+type StatTableProps = {
+  type: IndividualLeaderboardStat['type'];
+  stat?: IndividualLeaderboardStat[];
+  isPending: boolean;
+  isOpen: boolean;
+  hasMore: boolean;
+  isLoadingMore: boolean;
+  loadMore: () => void;
+};
+
+const StatTable = ({ type, stat, isPending, isOpen, hasMore, isLoadingMore, loadMore }: StatTableProps) => {
   const getEmptyTableNotice = () => {
     if (!stat) return 'Statistics unavailable';
 
@@ -113,6 +123,15 @@ const StatTable = ({ type, stat, isPending, isOpen }: { type: IndividualLeaderbo
             <td className="p-0 text-center h-14">{getEmptyTableNotice()}</td>
           </tr>
         )}
+        {hasMore && (
+          <tr>
+            <td className="p-0">
+              <button type="button" className="btn btn-ghost btn-sm" onClick={loadMore} disabled={isLoadingMore}>
+                {isLoadingMore ? <span className="loading loading-spinner loading-sm" aria-label="Loading"></span> : 'Load more'}
+              </button>
+            </td>
+          </tr>
+        )}
       </tbody>
     </table>
   );
@@ -121,61 +140,55 @@ const StatTable = ({ type, stat, isPending, isOpen }: { type: IndividualLeaderbo
 function Tabs({ isOpen }: { isOpen: boolean }) {
   const [activeTab, setActiveTab] = useState<IndividualLeaderboardStat['type']>('Today');
 
-  const { data: leaderboard, isPending: leaderboardPending } = useQuery({
-    queryKey: ['leaderboard'],
-    queryFn: getLeaderboard,
+  const {
+    data: leaderboard,
+    isPending: leaderboardPending,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage
+  } = useInfiniteQuery({
+    queryKey: ['leaderboard', activeTab],
+    queryFn: ({ pageParam }) => getLeaderboard(activeTab, pageParam),
+    initialPageParam: 0,
+    getNextPageParam: (lastPage) => lastPage.nextOffset,
     enabled: isOpen,
     refetchInterval: 30000 // 30 seconds
   });
-
-  const { data: firstCompletedDaily } = useQuery({
-    queryKey: ['first'],
-    queryFn: getFirstCompletedDaily,
-    enabled: isOpen,
-    refetchInterval: 30000 // 30 seconds
-  });
-
-  const getActiveStat = () => {
-    switch (activeTab) {
-      case 'Today':
-        return leaderboard?.today.sort((a, b) => {
-          if (a.user.id === firstCompletedDaily?.userId) return -1;
-          if (b.user.id === firstCompletedDaily?.userId) return 1;
-          return 0;
-        });
-      case 'WinPct':
-        return leaderboard?.winPercentages;
-      case 'Accuracy':
-        return leaderboard?.accuracies;
-      case 'CurStrk':
-        return leaderboard?.currentStreaks;
-      case 'MaxStrk':
-        return leaderboard?.maxStreaks;
-    }
-  };
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="max-sm:carousel rounded-box w-full">
-        <div role="tablist" className="tabs tabs-boxed max-sm:carousel-item bg-base-300">
-          <p role="tab" className={`tab h-12 text-xs ${activeTab === 'Today' && 'tab-active'}`} onClick={() => setActiveTab('Today')}>
-            Today
-          </p>
-          <p role="tab" className={`tab h-12 text-xs ${activeTab === 'WinPct' && 'tab-active'}`} onClick={() => setActiveTab('WinPct')}>
-            Win Percentage
-          </p>
-          <p role="tab" className={`tab h-12 text-xs ${activeTab === 'Accuracy' && 'tab-active'}`} onClick={() => setActiveTab('Accuracy')}>
-            Accuracy
-          </p>
-          <p role="tab" className={`tab h-12 text-xs ${activeTab === 'CurStrk' && 'tab-active'}`} onClick={() => setActiveTab('CurStrk')}>
-            Current Streaks
-          </p>
-          <p role="tab" className={`tab h-12 text-xs ${activeTab === 'MaxStrk' && 'tab-active'}`} onClick={() => setActiveTab('MaxStrk')}>
-            Max Streaks
-          </p>
+      {/* stays put while the list scrolls under it; the negative offsets cover the modal's top padding */}
+      <div className="sticky -top-6 z-10 -mt-6 pt-6 pb-2 flex flex-col gap-2 bg-base-100">
+        <h3 className="font-bold text-lg">Leaderboard</h3>
+        <div className="max-sm:carousel rounded-box w-full">
+          <div role="tablist" className="tabs tabs-boxed max-sm:carousel-item bg-base-300">
+            <p role="tab" className={`tab h-12 text-xs ${activeTab === 'Today' && 'tab-active'}`} onClick={() => setActiveTab('Today')}>
+              Today
+            </p>
+            <p role="tab" className={`tab h-12 text-xs ${activeTab === 'WinPct' && 'tab-active'}`} onClick={() => setActiveTab('WinPct')}>
+              Win Percentage
+            </p>
+            <p role="tab" className={`tab h-12 text-xs ${activeTab === 'Accuracy' && 'tab-active'}`} onClick={() => setActiveTab('Accuracy')}>
+              Accuracy
+            </p>
+            <p role="tab" className={`tab h-12 text-xs ${activeTab === 'CurStrk' && 'tab-active'}`} onClick={() => setActiveTab('CurStrk')}>
+              Current Streaks
+            </p>
+            <p role="tab" className={`tab h-12 text-xs ${activeTab === 'MaxStrk' && 'tab-active'}`} onClick={() => setActiveTab('MaxStrk')}>
+              Max Streaks
+            </p>
+          </div>
         </div>
       </div>
-      <StatTable stat={getActiveStat()} isPending={leaderboardPending} type={activeTab} isOpen={isOpen} />
+      <StatTable
+        stat={leaderboard?.pages.flatMap((page) => page.entries)}
+        isPending={leaderboardPending}
+        type={activeTab}
+        isOpen={isOpen}
+        hasMore={hasNextPage}
+        isLoadingMore={isFetchingNextPage}
+        loadMore={() => fetchNextPage()}
+      />
     </div>
   );
 }
@@ -199,7 +212,6 @@ export default function LeaderboardModal() {
   return (
     <dialog ref={dialogRef} id="leaderboard_modal" className="modal modal-middle">
       <ModalBox className="h-[70dvh] sm:h-3/5">
-        <h3 className="font-bold text-lg">Leaderboard</h3>
         <Tabs isOpen={isOpen} />
         {!session && (
           <>

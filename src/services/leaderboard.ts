@@ -1,4 +1,4 @@
-import { LeaderboardStats } from '@/utils/types';
+import { IndividualLeaderboardStat, LeaderboardPage } from '@/utils/types';
 import { Prisma } from '@prisma/client';
 
 const LEADERBOARD_ENDPOINT = '/api/leaderboard';
@@ -8,15 +8,15 @@ type FirstCompletedWithUserStatistics = Prisma.FirstCompletedDailyGetPayload<{
   select: { userId: true; user: { select: { id: true; statistics: { select: { firstStreak: true } } } } };
 }>;
 
-export const getLeaderboard = async () => {
+export const getLeaderboard = async (type: IndividualLeaderboardStat['type'], offset: number) => {
   try {
-    const response = await fetch(LEADERBOARD_ENDPOINT, {
+    const response = await fetch(`${LEADERBOARD_ENDPOINT}?${new URLSearchParams({ type, offset: String(offset) })}`, {
       cache: 'no-store'
     });
     if (!response.ok) throw new Error('Failed to get leaderboard');
 
-    const { leaderboard }: { leaderboard: LeaderboardStats } = await response.json();
-    return leaderboard;
+    const page: LeaderboardPage = await response.json();
+    return page;
   } catch (err) {
     throw new Error(`Failed to get leaderboard`);
   }
