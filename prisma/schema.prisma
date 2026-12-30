@@ -70,10 +70,12 @@ model Statistics {
 }
 
 model Guesses {
-  id     String        @id @default(cuid())
-  userId String        @unique
-  songs  GuessedSong[]
-  user   User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id          String        @id @default(cuid())
+  userId      String        @unique
+  songs       GuessedSong[]
+  // when the last game ended; the daily reset only deletes songs, so it stays until the next one ends
+  completedAt DateTime?
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model GuessedSong {

@@ -57,6 +57,7 @@ export type LeaderboardUser = Pick<User, 'id' | 'name' | 'image' | 'earlySupport
 
 export interface TodayStat {
   data: string[];
+  completedAt: string | null;
   user: LeaderboardUser;
   type: 'Today';
 }

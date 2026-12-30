@@ -1,6 +1,6 @@
 import prisma from '@/utils/db';
 import { cacheLeaderboard, getCachedLeaderboard } from '@/utils/leaderboardCache';
-import { IndividualLeaderboardStat, LeaderboardStats } from '@/utils/types';
+import { IndividualLeaderboardStat, LeaderboardStats, TodayStat } from '@/utils/types';
 import { GuessedSong } from '@prisma/client';
 import { NextRequest, NextResponse } from 'next/server';
 
@@ -70,6 +70,7 @@ async function buildLeaderboard(): Promise<LeaderboardStats> {
     if (userGuesses.songs.length === 6 || userGuesses.songs.at(-1)?.correctStatus === 'CORRECT') {
       leaderboard.today.push({
         data: guessStatuses(userGuesses.songs),
+        completedAt: userGuesses.completedAt?.toISOString() ?? null,
         user,
         type: 'Today'
       });
@@ -112,25 +113,20 @@ async function buildLeaderboard(): Promise<LeaderboardStats> {
   return leaderboard;
 }
 
+// winners, then everyone else, each by finish time. ISO timestamps sort as text, and '~' puts entries without one last
+const todayOrder = (entry: TodayStat) => `${entry.data.includes('CORRECT') ? 0 : 1}${entry.completedAt ?? '~'}`;
+
 // the order has to be the same on every request, or entries get repeated or skipped between pages
-async function sortedEntries(leaderboard: LeaderboardStats, type: IndividualLeaderboardStat['type']) {
+function sortedEntries(leaderboard: LeaderboardStats, type: IndividualLeaderboardStat['type']) {
   const entries: IndividualLeaderboardStat[] = [...leaderboard[LISTS[type]]];
-
-  // lower is better for today: the number of the guess that got it, or last if none did
-  const rank = (entry: IndividualLeaderboardStat) => {
-    if (entry.type !== 'Today') return -entry.data;
-    const index = entry.data.indexOf('CORRECT');
-    return index === -1 ? 99 : index;
+  // today: see todayOrder. Every other tab: highest first
+  const compare = (a: IndividualLeaderboardStat, b: IndividualLeaderboardStat) => {
+    if (a.type !== 'Today' || b.type !== 'Today') return Number(b.data) - Number(a.data);
+    const [first, second] = [todayOrder(a), todayOrder(b)];
+    return first === second ? 0 : first < second ? -1 : 1;
   };
-  entries.sort((a, b) => rank(a) - rank(b) || a.user.id.localeCompare(b.user.id));
 
-  // whoever completed today's heardle first goes at the top, even if they'd otherwise be on a later page
-  if (type === 'Today') {
-    const first = await prisma.firstCompletedDaily.findFirst({ select: { userId: true } });
-    entries.sort((a, b) => Number(b.user.id === first?.userId) - Number(a.user.id === first?.userId));
-  }
-
-  return entries;
+  return entries.sort((a, b) => compare(a, b) || a.user.id.localeCompare(b.user.id));
 }
 
 export async function GET(request: NextRequest) {
@@ -145,7 +141,7 @@ export async function GET(request: NextRequest) {
       await cacheLeaderboard(leaderboard);
     }
 
-    const entries = await sortedEntries(leaderboard, type);
+    const entries = sortedEntries(leaderboard, type);
     const end = offset + PAGE_SIZE;
 
     return NextResponse.json({ entries: entries.slice(offset, end), nextOffset: end < entries.length ? end : null }, { status: 200 });

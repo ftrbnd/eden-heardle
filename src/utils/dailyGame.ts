@@ -103,7 +103,10 @@ export async function recordGuess(userId: string, songId: string, day: number | 
       });
 
       const finished = isFinished(songs);
-      if (finished) await recordResult(tx, userId, songs);
+      if (finished) {
+        await tx.guesses.update({ where: { userId }, data: { completedAt: new Date() } });
+        await recordResult(tx, userId, songs);
+      }
 
       return { guesses: songs, finished } as const;
     },
