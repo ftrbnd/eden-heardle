@@ -10,7 +10,8 @@ export const getAnnouncement = async () => {
     if (!response.ok) throw new Error('Failed to get announcements');
 
     const { announcements }: { announcements: Announcement[] } = await response.json();
-    return announcements[0];
+    // a query can't resolve to undefined, so no announcement is null
+    return announcements[0] ?? null;
   } catch (err) {
     throw new Error('Failed to get announcements');
   }

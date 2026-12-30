@@ -10,6 +10,9 @@ export async function GET() {
     const link = await redis.get('link');
     const status = await redis.get('status');
 
+    // nothing has been set yet, such as on a fresh database, so there's no banner to show
+    if ([showBanner, text, link, status].includes(null)) return NextResponse.json({ announcements: [] }, { status: 200 });
+
     const announcement = redisSchema.parse({ showBanner, text, link, status });
 
     return NextResponse.json({ announcements: [announcement] }, { status: 200 });
